@@ -65,26 +65,38 @@ const curveD = (t) => [60 + t * 880, 300 - t * 170 + 78 * Math.sin(t * Math.PI *
 const curveP = (t) => [200 + 115 * Math.sin(t * Math.PI * 3.2), 60 + t * 980];                // phone 400 × 1100, level 1 at the top
 const pathOf = (f, steps = 140) => 'M' + Array.from({ length: steps + 1 }, (_, i) => f(i / steps).map((v) => v.toFixed(1)).join(' ')).join(' L');
 
+/* how far along the curve from t one must go to be `gap` away from the point at t (a station's rim) */
+function clear(f, t, dir, gap) { const [x0, y0] = f(t); let u = t; for (let i = 0; i < 400; i++) { u += dir * 0.0004; const [x, y] = f(u); if (Math.hypot(x - x0, y - y0) >= gap) break; } return u; }
 function board(k, s, phone) {
-  const f = phone ? curveP : curveD, [W, H] = phone ? [400, 1100] : [1000, 400];
+  const f = phone ? curveP : curveD, [W, H] = phone ? [400, 1100] : [1000, 400], SR = phone ? 26 : 21;
   const stops = stopsOf(s.id), lock = lockSay(k, s), nx = nextStep(S.h, k);
-  let g = '';
+  let stations = '', stones = '', me = '';
   for (let L = 1; L <= N; L++) {
-    const t0 = (L - 1) / (N - 1), [x, y] = f(t0), ls = stops.filter((x) => x.level === L), lv = level(s.id, L);
+    const t0 = (L - 1) / (N - 1), t1 = L / (N - 1), [x, y] = f(t0), ls = stops.filter((x) => x.level === L), lv = level(s.id, L);
     const d = levelDone(k, s.id, L), open = !lock && levelOpen(k, s.id, L), has = ls.length > 0;
-    /* the stones between this station and the next */
-    if (L < N) ls.forEach((st, i) => {
-      const t = t0 + ((i + 1) / (ls.length + 1)) / (N - 1), [sx, sy] = f(t), r = k.stops[st.id], cur = nx.stop?.id === st.id;
-      const sc = stars(k, st), op = open || r?.passed;
-      g += `<a href="${op ? `#/stop/${st.id}` : `#/atlas/${s.id}`}" class="stone${r?.passed ? ' done' : ''}${cur ? ' cur' : ''}${op ? '' : ' shut'}" aria-label="${esc(st.title)}${r?.passed ? `, ${sc} star${sc > 1 ? 's' : ''}` : op ? '' : ', not open yet'}">
-        <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${phone ? 15 : 12}"/>${r?.passed ? starMarks(sx, sy, sc, phone) : ''}
-        ${cur ? `<image href="${avatarOf(k)}" x="${(sx - 26).toFixed(1)}" y="${(sy - (phone ? 70 : 62)).toFixed(1)}" width="52" height="52"/>` : ''}<title>${esc(st.title)}</title></a>`;
-    });
-    g += `<a href="#lv-${L}" class="station${d ? ' done' : has ? (open ? ' open' : ' shut') : ' soon'}" aria-label="Level ${L}: ${esc(lv.title)}${d ? ', finished' : has ? '' : ', being written'}">
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${phone ? 30 : 24}"/><text x="${x.toFixed(1)}" y="${(y + (phone ? 9 : 7)).toFixed(1)}" text-anchor="middle">${L}</text><title>Level ${L}: ${esc(lv.title)}</title></a>`;
+    /* the stones between this station and the next, from just past this station's rim to just short of the next one's,
+       so the first stone of a level is never hidden under its station (owner, 19 Dec: "the first stop is not there") */
+    if (L < N && ls.length) {
+      // two passes: the stone size the free stretch allows, then the stretch for that size
+      const r0 = phone ? 14 : 11, rMin = phone ? 10 : 8, lay = (r) => { const ta = clear(f, t0, 1, SR + r + 3), tb = clear(f, t1, -1, SR + r + 3);
+        const ts = ls.map((_, i) => ls.length === 1 ? (ta + tb) / 2 : ta + ((tb - ta) * i) / (ls.length - 1));
+        return { ts, gap: ls.length > 1 ? Math.hypot(...f(ts[1]).map((v, j) => v - f(ts[0])[j])) : 99 }; };
+      let { ts, gap } = lay(r0); const rr = Math.max(rMin, Math.min(r0, gap / 2 - 1.5)); if (rr < r0) ({ ts } = lay(rr));
+      ls.forEach((st, i) => {
+        const [sx, sy] = f(ts[i]), r = k.stops[st.id], cur = nx.stop?.id === st.id;
+        const sc = stars(k, st), op = open || r?.passed;
+        stones += `<a href="${op ? `#/stop/${st.id}` : `#/atlas/${s.id}`}" class="stone${r?.passed ? ' done' : ''}${cur ? ' cur' : ''}${op ? '' : ' shut'}" aria-label="${esc(st.title)}${r?.passed ? `, ${sc} star${sc > 1 ? 's' : ''}` : op ? '' : ', not open yet'}">
+          <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rr.toFixed(1)}"/>${r?.passed ? starMarks(sx, sy, sc, phone) : ''}<title>${esc(st.title)}</title></a>`;
+        /* the child's avatar stands on the stone they are on, drawn last so nothing covers it */
+        if (cur) { const side = sx + rr + 52 > W ? -1 : 1, ax = side > 0 ? sx + rr - 4 : sx - rr - 48;
+          me = `<a href="#/stop/${st.id}" class="stone-me" aria-hidden="true" tabindex="-1"><image href="${avatarOf(k)}" x="${ax.toFixed(1)}" y="${(sy - 46).toFixed(1)}" width="52" height="52"/></a>`; }
+      });
+    }
+    stations += `<a href="#lv-${L}" class="station${d ? ' done' : has ? (open ? ' open' : ' shut') : ' soon'}" aria-label="Level ${L}: ${esc(lv.title)}${d ? ', finished' : has ? '' : ', being written'}">
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${SR}"/><text x="${x.toFixed(1)}" y="${(y + (phone ? 8 : 6)).toFixed(1)}" text-anchor="middle">${L}</text><title>Level ${L}: ${esc(lv.title)}</title></a>`;
   }
   return `<svg class="roadsvg ${phone ? 'ph' : 'dk'}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(s.title)}: the road of ten levels">
-    <path d="${pathOf(f)}" class="roadbed"/><path d="${pathOf(f)}" class="roadline"/>${g}</svg>`;
+    <path d="${pathOf(f)}" class="roadbed"/><path d="${pathOf(f)}" class="roadline"/>${stations}${stones}${me}</svg>`;
 }
 
 export function strandView(sid) {
