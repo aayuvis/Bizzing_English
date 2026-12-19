@@ -1,21 +1,22 @@
 {
   "bee": "aayuvis/Bizzing-Bee",
-  "commit": "28948f81c40387ca4bd12c865bd7b49a7855515c",
+  "commit": "f754204085509163cea62d999da3e47cc2a3c2a6",
+  "after28948f81c": true,
   "read": {
-    "spellbound-app/words-full.js": "3c1dca97e480f6c795fe31a631ca140ea95af46444333b42cc7cfffd7663d9b0",
-    "spellbound-app/words-lore.js": "25c0543ba1911c850cbeb6803cb3e7fa89870cffe1da062b1804d01cb7ee4ee7"
+    "spellbound-app/words-full.js": "c33797fd956104dff633be8d22095a9bf48c7c4580fec150a3ac00559480ccb4",
+    "spellbound-app/words-lore.js": "57a8e2561cbf1c3c526f6315ce562a2eeb446092b8dcbf5134422e4707ef8845"
   },
   "counts": {
-    "beeWords": 126594,
-    "lexicon": 8336,
-    "defPool": 6158,
-    "originPool": 2060,
+    "beeWords": 126454,
+    "lexicon": 9180,
+    "defPool": 6153,
+    "originPool": 2059,
     "rimes": 29,
-    "passages": 47
+    "passages": 87
   },
   "wrote": {
-    "app/public/data/bee-words.json": "5d8dba45780d860035caf9c14acb5c12ab4d7ae4a9011ef31dee022b73a028a8",
-    "app/src/data/hour-words.json": "cec15cce8b5013bce3eec1c873cb28acdbe78c3cf880fef7d3e3621ee812cc7d"
+    "app/public/data/bee-words.json": "53284ce9d80a253a000d9e997ed413b458c38b08a893806609aca6b2ff72eee3",
+    "app/src/data/hour-words.json": "57bfe294ba365b686e669c376e2ab0849b74d9a5874ed5734455cf1f72075de5"
   },
-  "at": "2026-10-03"
+  "at": "2026-12-19"
 }

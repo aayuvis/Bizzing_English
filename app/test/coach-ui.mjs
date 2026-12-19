@@ -6,6 +6,7 @@
    grown-ups' report name the top trap; no sideways scroll on a phone; no page errors, no 4xx, no third-party request.
 
    BZ_BUILD=<dir> tests a build elsewhere (as test/ui.mjs). */
+import { VERSION } from '../src/store.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
@@ -129,7 +130,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
     const p4 = await prac(); await busy(3200); const p5 = await prac();
     ok(`practice seconds stop while the tab is hidden (${p4} → ${p5})`, p5 === p4);
     await page.evaluate(() => { delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); });
-    ok('the seconds reach the household on this device', await page.evaluate(() => { try { const h = JSON.parse(localStorage.getItem('bizzing-english.household')); return Object.values(h.kids[0].days).some((d) => d.prac > 0) && h.v === 7; } catch { return false; } }));
+    ok('the seconds reach the household on this device', await page.evaluate((V) => { try { const h = JSON.parse(localStorage.getItem('bizzing-english.household')); return Object.values(h.kids[0].days).some((d) => d.prac > 0) && h.v === V; } catch { return false; } }, VERSION));
     await go(page, '#/home');
     ok('Home’s Practise ring has begun to fill (a few seconds, still 0m in whole minutes)', !!(await page.$('[data-bz=ring] svg.bz-rings [data-ring="1"]')));
     /* the Practice page and the grown-ups' report name the top trap */

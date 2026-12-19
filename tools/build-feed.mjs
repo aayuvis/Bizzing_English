@@ -303,7 +303,7 @@ export function cut() {
   });
   /* 9. Bee's words for the hour */
   for (const [wd, def] of Object.entries(HOUR)) {
-    if (!LEX.words[wd]) continue;
+    if (!LEX.words[wd] || !kidSafe(wd, def) || BLOCK.test(wd)) continue;
     add({ id: `hw~${wd}`, kind: 'word', src: `hour:${wd}`, bands: [1, 2, 3], topics: [`word:${wd}`], where: 'A word from the books', title: wd, body: def, source: 'Bizzing Bee’s word list', route: `#/word/${encodeURIComponent(wd)}`, cta: `“${wd}” in the word list` });
   }
   /* 10. the games: their own names and what they practise (games.js) */

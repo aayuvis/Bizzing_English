@@ -218,7 +218,8 @@ semicolons and commas — for the voice only. No clip: the device's own voice re
 ```bash
 node tools/texts/fetch.mjs        # GITenberg mirror (gutenberg.org is blocked here); gated works → tools/texts/gated/
 node tools/texts/levels.mjs       # passages.json: the passages, Flesch–Kincaid, shipped works only
-BEE_REPO=../Bizzing-Bee node tools/import-bee.mjs   # the lexicon and manifest from a pinned Bee commit (≥ 28948f81c)
+BEE_REPO=../Bizzing-Bee node tools/import-bee.mjs   # the lexicon and manifest from a pinned Bee commit, descended from 28948f81c
+                                                   # (Bee's working branch is claude/amazing-knuth-4aemgz; its main is older and is refused)
 ```
 
 ## Ship

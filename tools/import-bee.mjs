@@ -18,16 +18,22 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import vm from 'node:vm';
+import { kidSafe, BLOCK } from '../app/src/safe.js';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const ROOT = resolve(HERE, '..');
 const REPO = resolve(ROOT, process.env.BEE_REPO || '../Bizzing-Bee');
-const COMMIT = process.env.BEE_COMMIT || '28948f81c40387ca4bd12c865bd7b49a7855515c';
+const COMMIT = process.env.BEE_COMMIT || 'f754204085509163cea62d999da3e47cc2a3c2a6';   // Bee's working line, claude/amazing-knuth-4aemgz (Bee's main is older)
 const FILES = ['spellbound-app/words-full.js', 'spellbound-app/words-lore.js'];
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const show = (f) => execFileSync('git', ['-C', REPO, 'show', `${COMMIT}:${f}`], { maxBuffer: 1 << 30 });
 const fullCommit = execFileSync('git', ['-C', REPO, 'rev-parse', COMMIT]).toString().trim();
+/* the commit must descend from the proper-noun clean-up: Bee's `main` is older than it (5 Sep) and an import from it
+   put a composer in "barber" and a legal document in "act" (19 Dec) — refuse it */
+const CLEAN = '28948f81c40387ca4bd12c865bd7b49a7855515c';
+let after = fullCommit === CLEAN; try { execFileSync('git', ['-C', REPO, 'merge-base', '--is-ancestor', CLEAN, fullCommit]); after = true; } catch { /* not a descendant */ }
+if (!after) { console.error(`bee import: ${fullCommit.slice(0, 9)} does not descend from ${CLEAN.slice(0, 9)} (the proper-noun clean-up) — use Bee's working branch, not main`); process.exit(1); }
 
 const src = {}, hashes = {};
 for (const f of FILES) { const b = show(f); hashes[f] = sha(b); src[f] = b.toString(); }
@@ -99,11 +105,11 @@ writeFileSync(resolve(ROOT, 'app/public/data/bee-words.json'), body);
 //    bundle (Home must not wait for the whole lexicon)
 const libPath = resolve(ROOT, 'app/src/data/library.js');
 const hour = {};
-if (existsSync(libPath)) { const { PASSAGES } = await import(libPath); for (const p of PASSAGES) for (const w of p.words || []) { const k = w.toLowerCase(); const hit = lemma(k).find((x) => byW.has(x)); if (hit && byW.get(hit).d) hour[k] = byW.get(hit).d; } }
+if (existsSync(libPath)) { const { PASSAGES } = await import(libPath); for (const p of PASSAGES) for (const w of p.words || []) { const k = w.toLowerCase(); const hit = lemma(k).find((x) => byW.has(x)); if (hit && byW.get(hit).d && kidSafe(k, byW.get(hit).d) && !BLOCK.test(k)) hour[k] = byW.get(hit).d; } }
 const hourBody = JSON.stringify(hour);
 writeFileSync(resolve(ROOT, 'app/src/data/hour-words.json'), hourBody + '\n');
 
-const manifest = { bee: 'aayuvis/Bizzing-Bee', commit: fullCommit, read: hashes, counts: { beeWords: FULL.length, lexicon: Object.keys(words).length, defPool: out.pools.def.length, originPool: out.pools.origin.length, rimes: Object.keys(rimes).length, passages: passages.length },
+const manifest = { bee: 'aayuvis/Bizzing-Bee', commit: fullCommit, after28948f81c: after, read: hashes, counts: { beeWords: FULL.length, lexicon: Object.keys(words).length, defPool: out.pools.def.length, originPool: out.pools.origin.length, rimes: Object.keys(rimes).length, passages: passages.length },
   wrote: { 'app/public/data/bee-words.json': sha(body), 'app/src/data/hour-words.json': sha(hourBody + '\n') }, at: new Date().toISOString().slice(0, 10) };
 writeFileSync(resolve(ROOT, 'app/src/data/bee-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(`bee import: ${Object.keys(words).length} words (${(body.length / 1024 / 1024).toFixed(2)} MB) from ${fullCommit.slice(0, 9)}`, manifest.counts);
