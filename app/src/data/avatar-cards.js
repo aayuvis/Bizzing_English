@@ -60,7 +60,7 @@ export const CARD_TEXT = {
   // ---- The Orators ----
   dove: { lore: 'She speaks softly and carries an olive branch — and everyone stops to listen.', fact: 'Holding out an olive branch means offering to make peace, and a dove with an olive sprig is a sign of peace.', from: '' },
   parakeet: { lore: 'Up on the podium, the parakeet never forgets a line of her speech.', fact: 'Parakeets are small parrots with long tails, and some can learn to copy words and whole phrases.', from: '' },
-  eagle: { lore: 'The eagle sees the whole speech from high above, then swoops on the perfect word.', fact: 'Eagles have very sharp eyesight and can spot small animals from high in the sky.', from: '' },
+  'laurel-eagle': { lore: 'The eagle sees the whole speech from high above, then swoops on the perfect word.', fact: 'Eagles have very sharp eyesight and can spot small animals from high in the sky.', from: '' },
   goose: { lore: 'The goose who honks when something is wrong, and is always heard.', fact: 'An old Roman story tells of sacred geese whose honking woke the guards when enemies climbed the hill at night.', from: '' },
   wolf: { lore: 'She sits on the marble steps and speaks for the whole pack.', fact: 'In Roman legend, a she-wolf cared for the twins Romulus and Remus, who were said to have founded Rome.', from: '' },
   elephant: { lore: 'With a raised trunk and a grand voice, the elephant makes every point unforgettable.', fact: 'Elephants talk to each other with low rumbles, some too deep for people to hear.', from: '' },
@@ -73,7 +73,7 @@ export const CARD_TEXT = {
   woodpecker: { lore: 'Tap, tap, tap: order in the club! The woodpecker keeps every debate fair.', fact: 'Woodpeckers drum on trees not only to find insects but also to talk to other woodpeckers.', from: '' },
   goat: { lore: 'Up on a box, the goat says what she thinks, then listens to what you think.', fact: 'A “soapbox” speaker is named after the wooden crates soap once came in, which people stood on to speak.', from: '' },
   mynah: { lore: 'The mynah repeats your argument back to you, so you can hear how it really sounds.', fact: 'Hill mynahs are famous for copying sounds, and some can imitate human speech very clearly.', from: '' },
-  orangutan: { lore: 'He thinks long and hard before he speaks, and then every word counts.', fact: 'The name orangutan comes from Malay words meaning person of the forest.', from: '' },
+  'pondering-orangutan': { lore: 'He thinks long and hard before he speaks, and then every word counts.', fact: 'The name orangutan comes from Malay words meaning person of the forest.', from: '' },
   cockatoo: { lore: 'Her crest goes up when she is about to win the debate.', fact: 'Cockatoos raise and lower the crest of feathers on their heads to show how they feel.', from: '' },
   // ---- Illuminated Beasts ----
   scribecat: { lore: 'The scribe’s cat sleeps on the parchment and guards every letter.', fact: 'Pangur Bán is an old Irish poem in which a monk compares his white cat hunting mice to himself hunting for meanings.', from: 'Pangur Bán, an Old Irish poem' },

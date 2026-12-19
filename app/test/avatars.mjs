@@ -12,7 +12,7 @@ ok('no sacred figure in a villain pack (there are none)', sacredSafe(AVATARS, []
 ok('12 pack names', PACK_NAMES.length === 12);
 for (const a of AVATARS) ok(`${a.id}: painting exists`, existsSync(new URL('../public/' + a.art, import.meta.url)));
 const py = readFileSync(new URL('../../tools/art/avatars_prompts.py', import.meta.url), 'utf8');
-const pids = [...py.matchAll(/^\s+'([a-z]+)':/gm)].map((m) => m[1]);
+const pids = [...py.matchAll(/^\s+'([a-z-]+)':/gm)].map((m) => m[1]);
 ok('the prompts and the catalogue name the same 96 ids', pids.length === 96 && pids.slice().sort().join() === AVATARS.map((a) => a.id).sort().join());
 ok('the welcome offers five free Commons', STARTERS.length === 5 && STARTERS.every((id) => ALL_AVATARS.find((a) => a.id === id)?.tier === 'common') && STARTERS[0] === 'quill');
 ok('Quill, the app icon, is a free avatar outside the 96 (the packs keep their shape)', ALL_AVATARS.length === 97 + OLYMPUS.length && AVATARS.length === 96 && ALL_AVATARS[0].id === 'quill' && ALL_AVATARS[0].tier === 'common' && existsSync(new URL('../public/' + ALL_AVATARS[0].art, import.meta.url)));
@@ -23,6 +23,8 @@ const sib = ['../../../Bizzing-Bee/spellbound-app/avatars', '../../../Bizzing-Ma
   .map((p) => new URL(p, import.meta.url).pathname).filter(existsSync).flatMap((d) => readdirSync(d).map((f) => f.replace(/\.\w+$/, '')));
 const dup = ALL_AVATARS.filter((a) => sib.includes(a.id)).map((a) => a.id);
 ok(`no id is a sibling's face (${dup.join(', ') || 'none'})`, dup.length === 0);
+{ const { migrate } = await import('../src/store.js'); const m = migrate({ v: 7, parent: {}, kids: [{ id: 'a', avatar: 'eagle', owned: ['orangutan', 'fox'] }] });
+  ok('store v8: a child who wore or bought the old eagle or orangutan keeps it under its new id', m.kids[0].avatar === 'laurel-eagle' && m.kids[0].owned.join() === 'pondering-orangutan,fox' && ALL_AVATARS.some((x) => x.id === 'laurel-eagle') && ALL_AVATARS.some((x) => x.id === 'pondering-orangutan')); }
 /* the cards (avcards.js + data/avatar-cards.js): every face has its words, stats in range, the same every time */
 { const { card, RANKS, STATS } = await import('../src/avcards.js'); const { CARD_TEXT } = await import('../src/data/avatar-cards.js');
   ok('every avatar (Quill too) has a card text, and no card text is for a face that does not exist', ALL_AVATARS.every((a) => CARD_TEXT[a.id]?.lore && CARD_TEXT[a.id]?.fact) && Object.keys(CARD_TEXT).every((id) => ALL_AVATARS.some((a) => a.id === id)));

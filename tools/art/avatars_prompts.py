@@ -58,7 +58,7 @@ AVATARS = {
     # 7 The Orators
     'dove': "A white dove holding a sprig of olive leaves in its beak.",
     'parakeet': "A little green parakeet standing on a tiny marble podium, chest puffed out, one wing raised as if making a speech.",
-    'eagle': "A proud eagle with a WHITE feathered head, a big hooked YELLOW beak, a dark brown body and yellow talons (a bald-eagle look, nothing like an owl), wearing a green laurel wreath, holding a rolled-up blank scroll.",
+    'laurel-eagle': "A proud eagle with a WHITE feathered head, a big hooked YELLOW beak, a dark brown body and yellow talons (a bald-eagle look, nothing like an owl), wearing a green laurel wreath, holding a rolled-up blank scroll.",
     'goose': "A white goose with a bronze collar honking an alarm, wings spread wide.",
     'wolf': "A grey she-wolf with a kind face sitting proudly on pale marble steps.",
     'elephant': "A grey elephant wearing a draped white toga with a purple border, trunk raised as if making a grand point.",
@@ -71,7 +71,7 @@ AVATARS = {
     'woodpecker': "A red-capped woodpecker tapping a small wooden gavel on a block.",
     'goat': "A little white goat standing on a wooden soapbox, mid-bleat, making its point.",
     'mynah': "A glossy black mynah bird with a bright yellow face patch and beak, mid-speech.",
-    'orangutan': "An orange orangutan with a pondering expression, one finger raised, holding a closed book with a plain cover.",
+    'pondering-orangutan': "An orange orangutan with a pondering expression, one finger raised, holding a closed book with a plain cover.",
     'cockatoo': "A great white cockatoo with its yellow crest fanned up like a glowing crown.",
     # 9 Illuminated Beasts
     'scribecat': "A small black-and-white cat curled up on a stack of blank parchment beside a feather quill.",

@@ -9,7 +9,7 @@
    Versioned: a change of shape adds a vN_to_vN+1 step to STEPS; an old step is never edited.
    ?demo holds a sample household in memory: nothing is read from or written to storage. */
 
-export const VERSION = 7;
+export const VERSION = 8;
 const KEY = 'bizzing-english.household';
 const DEV = 'bizzing-english.device';
 
@@ -51,6 +51,13 @@ const STEPS = {
     const DEF = { 1: { app: 15, prac: 10 }, 2: { app: 20, prac: 10 }, 3: { app: 30, prac: 15 } };
     for (const k of h.kids || []) { const d = DEF[k.band] || DEF[2]; k.targets = { ...(k.targets || {}) }; if (!(k.targets.app > 0)) k.targets.app = d.app; if (!(k.targets.prac > 0)) k.targets.prac = d.prac; if (!(k.targets.words > 0)) k.targets.words = 10; if (!Array.isArray(k.slips)) k.slips = []; }
     h.v = 7; return h;
+  },
+  /* v8: two faces renamed so no id is a sibling's (Bizzing Geography's 96 have their own eagle and orangutan) —
+     a child who wears or bought one keeps it under its new id. */
+  7: (h) => {
+    const RE = { eagle: 'laurel-eagle', orangutan: 'pondering-orangutan' };
+    for (const k of h.kids || []) { if (RE[k.avatar]) k.avatar = RE[k.avatar]; if (Array.isArray(k.owned)) k.owned = k.owned.map((id) => RE[id] || id); }
+    h.v = 8; return h;
   },
 };
 

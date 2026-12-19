@@ -143,10 +143,10 @@ ok('a second child inherits no misses, slips, practice or targets', b.misses.len
 ok('a new child starts with an empty slips list and the band’s targets', Array.isArray(newKid('N', 1, 'x').slips) && newKid('N', 1, 'x').targets.app === TARGET_DEFAULTS[1].app);
 
 /* ---------- 8. the store's step and the backup ---------- */
-ok('the store is at v7', VERSION === 7);
+ok('the store is at v7 or later', VERSION >= 7);
 const old = { v: 6, parent: {}, kids: [{ id: 'k1', name: 'Old', band: 3, targets: { words: 25, pages: 1, made: 1 }, days: {} }, { id: 'k2', name: 'Two', band: 1, days: {} }], active: 'k1' };
 const mg = migrate(JSON.parse(JSON.stringify(old)));
-ok(`v6 → v7: app and practise targets by band, the right-answers target kept, an empty slips list (${JSON.stringify(mg.kids[0].targets)})`, mg.v === 7 && mg.kids[0].targets.words === 25 && mg.kids[0].targets.app === 30 && mg.kids[0].targets.prac === 15 && mg.kids[1].targets.app === 15 && mg.kids[1].targets.words === 10 && Array.isArray(mg.kids[0].slips) && mg.kids[1].slips.length === 0);
+ok(`v6 → v7: app and practise targets by band, the right-answers target kept, an empty slips list (${JSON.stringify(mg.kids[0].targets)})`, mg.v === VERSION && mg.kids[0].targets.words === 25 && mg.kids[0].targets.app === 30 && mg.kids[0].targets.prac === 15 && mg.kids[1].targets.app === 15 && mg.kids[1].targets.words === 10 && Array.isArray(mg.kids[0].slips) && mg.kids[1].slips.length === 0);
 const bk = makeBackup(h), ka = bk.kids.find((x) => x.id === a.id);
 ok('a backup carries the slips (ids and counts), the days (with practice seconds) and the targets', KID_FIELDS.includes('slips') && ka.slips.length && ka.days[day].prac === 300 && ka.targets.app === 45);
 ok('…and never a name', !JSON.stringify(bk).includes('Asha') && !JSON.stringify(bk).includes('Kabir'));
