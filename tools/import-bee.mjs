@@ -23,7 +23,7 @@ import { kidSafe, BLOCK } from '../app/src/safe.js';
 const HERE = dirname(new URL(import.meta.url).pathname);
 const ROOT = resolve(HERE, '..');
 const REPO = resolve(ROOT, process.env.BEE_REPO || '../Bizzing-Bee');
-const COMMIT = process.env.BEE_COMMIT || 'f754204085509163cea62d999da3e47cc2a3c2a6';   // Bee's working line, claude/amazing-knuth-4aemgz (Bee's main is older)
+const COMMIT = process.env.BEE_COMMIT || '11c1d59fb3afb6c48736f4c18ab4fa153c9d4af9';   // Bee's working line, claude/amazing-knuth-4aemgz (Bee's main is older)
 const FILES = ['spellbound-app/words-full.js', 'spellbound-app/words-lore.js'];
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');

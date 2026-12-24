@@ -1,22 +1,22 @@
 {
   "bee": "aayuvis/Bizzing-Bee",
-  "commit": "f754204085509163cea62d999da3e47cc2a3c2a6",
+  "commit": "11c1d59fb3afb6c48736f4c18ab4fa153c9d4af9",
   "after28948f81c": true,
   "read": {
-    "spellbound-app/words-full.js": "c33797fd956104dff633be8d22095a9bf48c7c4580fec150a3ac00559480ccb4",
+    "spellbound-app/words-full.js": "a4e0cfd1f857a40bb8a695bdc3ab163d9d7b25c9dffbf29ace199fb2821f1047",
     "spellbound-app/words-lore.js": "57a8e2561cbf1c3c526f6315ce562a2eeb446092b8dcbf5134422e4707ef8845"
   },
   "counts": {
     "beeWords": 126454,
-    "lexicon": 9180,
+    "lexicon": 9183,
     "defPool": 6153,
-    "originPool": 2059,
+    "originPool": 2062,
     "rimes": 29,
     "passages": 87
   },
   "wrote": {
-    "app/public/data/bee-words.json": "53284ce9d80a253a000d9e997ed413b458c38b08a893806609aca6b2ff72eee3",
+    "app/public/data/bee-words.json": "8ec0edd4ccacbe60c7057d7adcd23f07d4b7bf13bb63ba571278aa07ad090a8c",
     "app/src/data/hour-words.json": "57bfe294ba365b686e669c376e2ab0849b74d9a5874ed5734455cf1f72075de5"
   },
-  "at": "2026-12-19"
+  "at": "2026-12-24"
 }
