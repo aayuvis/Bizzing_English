@@ -190,7 +190,7 @@ async function playCase0({ phone = false, dark = false, touch = false }) {
 
   /* choose your detective */
   ok(`${tag}: the opening ends at "Choose your detective"`, await waitSub(page, 'persona'));
-  const grid = await page.evaluate(() => { const cs = [...document.querySelectorAll('.pcard-d')].map((e) => e.getBoundingClientRect()); return { n: cs.length, cols: new Set(cs.map((r) => Math.round(r.left))).size, rows: new Set(cs.map((r) => Math.round(r.top))).size }; });
+  const grid = await page.evaluate(() => { const cs = [...document.querySelectorAll('.pcard-d')].map((e) => e.getBoundingClientRect()); return { n: cs.length, cols: new Set(cs.map((r) => Math.round(r.left))).size, rows: cs.map((r) => r.top).sort((a, b) => a - b).filter((t, i, a) => i === 0 || t - a[i - 1] > 20).length }; });   // a focused card lifts a few px: a row is tops within 20 px
   ok(`${tag}: six detective cards, 3 × 2`, grid.n === 6 && grid.cols === 3 && grid.rows === 2, JSON.stringify(grid));
   ok(`${tag}: the detectives are painted cut-outs, not stand-ins`, await page.evaluate(() => document.querySelectorAll('.pcard-d img.pd-fig').length === 6));
   await shot(page, nm('persona'));

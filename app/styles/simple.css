@@ -25,7 +25,7 @@ html:has(.ens) .card { border-color: transparent; box-shadow: none; border-radiu
 html:has(.ens) .card.pin::after { display: none; }
 html:has(.ens) .btn { box-shadow: none; border-radius: 14px; font-weight: 800; }
 html:has(.ens) .btn.out { background: var(--bz-chip); border-color: transparent; }
-html:has(.ens) h2, html:has(.ens) h3 { font-weight: 900; letter-spacing: -0.01em; }
+html:has(.ens) .card h2, html:has(.ens) .card h3 { font-weight: 900; letter-spacing: -0.01em; }
 html:has(.ens) .scene { display: none; }          /* the living backdrop belongs to the original layout */
 html:has(.ens-focus) { overscroll-behavior-x: none; }   /* a sideways slide is not the browser's Back inside a frame */
 
@@ -54,7 +54,8 @@ html:has(.ens-focus) { overscroll-behavior-x: none; }   /* a sideways slide is n
 .ens-head { margin: 0 0 16px; }
 .ens-hello { margin: 0 0 4px; font: 600 15px/1.2 var(--e-text); color: var(--e-mute); }
 .ens-head-row { display: flex; align-items: center; gap: 10px; }
-.ens h1 { flex: 1 1 auto; margin: 0; font: 900 clamp(38px, 9vw, 52px)/0.98 var(--e-text); letter-spacing: -0.035em; color: var(--e-ink); }
+.ens-head h1 { flex: 1 1 auto; margin: 0; font: 900 clamp(38px, 9vw, 52px)/0.98 var(--e-text); letter-spacing: -0.035em; color: var(--e-ink); }
+.ens-focus .bz-ph h1 { font-family: var(--e-text); font-weight: 900; letter-spacing: -0.03em; }   /* a framed page's title; a game's own stage keeps its own type and colours */
 .ens-head-acts { display: flex; align-items: center; gap: 8px; }
 .ens-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--e-block); color: var(--e-ink); }
 .ens-ic svg { width: 22px; height: 22px; }
@@ -64,7 +65,7 @@ html:has(.ens-focus) { overscroll-behavior-x: none; }   /* a sideways slide is n
 /* ---------- blocks ---------- */
 .ens-stack { display: grid; gap: var(--e-gap); }
 .ens-sec { display: grid; gap: 10px; margin-top: 10px; }
-.ens h2 { margin: 0; font: 900 24px/1.1 var(--e-text); letter-spacing: -0.02em; color: var(--e-ink); }
+.ens-main h2 { margin: 0; font: 900 24px/1.1 var(--e-text); letter-spacing: -0.02em; color: var(--e-ink); }
 .ens-sec > h2 { font-size: 26px; }
 .ens-kick { margin: 0; font: 700 13px/1.2 var(--e-text); color: var(--e-mute); }
 .ens-meta { margin: 0; font: 500 14.5px/1.35 var(--e-text); color: var(--e-mute); }
