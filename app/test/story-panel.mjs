@@ -199,7 +199,8 @@ if (!MEASURE_ONLY) {
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250); ok('→ turns the page', (await scene(page)) === 1);
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(250); ok('← turns it back', (await scene(page)) === 0);
-  await page.focus('[data-bz=header] input'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250);
+  await page.evaluate(() => { if (!document.querySelector('[data-bz=header] input')) document.body.insertAdjacentHTML('beforeend', '<input id="__field" aria-label="a text field">'); });   // the five-tab layout has no header search: any text field will do
+  await page.focus('[data-bz=header] input, #__field'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250);
   ok('→ in a text field moves the caret, not the page', (await scene(page)) === 0);
 
   /* ---------- narration still lights the words; leaving stops every clip ---------- */

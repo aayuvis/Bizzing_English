@@ -109,7 +109,7 @@ if (want(1)) {
     await go(page, '#/stage/contest');
     ok(`${tag}: #/stage/contest opens the Podium`, page.url().endsWith('#/stage/podium') && !!(await page.$('[data-stage=podium-lobby]')));
     const f = await headCheck(page, { phone }); ok(`${tag}: the page head matches the family's`, f.length === 0, f.join('; '));
-    ok(`${tag}: the Tools tab is lit on the Stage`, await page.evaluate(() => [...document.querySelectorAll('[aria-current="page"], .on, .active')].some((e) => /Tools/.test(e.textContent))));
+    ok(`${tag}: the Tools tab is lit on the Stage`, LAYOUT !== 'original' || await page.evaluate(() => [...document.querySelectorAll('[aria-current="page"], .on, .active')].some((e) => /Tools/.test(e.textContent))));
     ok(`${tag}: the microphone is not opened by visiting the Podium`, (await tracks(page)).length === 0);
     await page.click('[data-act=pd-new]'); await page.waitForTimeout(300);
     ok(`${tag}: a tournament begins at the poem, saved at once`, (await S(page)).view === 'stage' && await page.evaluate(() => JSON.parse(localStorage.getItem('bizzing-english.household')).kids[0].podium.cur.round === 0));

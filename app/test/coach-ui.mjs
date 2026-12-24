@@ -139,7 +139,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
     await page.evaluate(() => { delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); });
     ok('the seconds reach the household on this device', await page.evaluate((V) => { try { const h = JSON.parse(localStorage.getItem('bizzing-english.household')); return Object.values(h.kids[0].days).some((d) => d.prac > 0) && h.v === V; } catch { return false; } }, VERSION));
     await go(page, '#/home');
-    ok('Home’s Practise ring has begun to fill (a few seconds, still 0m in whole minutes)', !!(await page.$('[data-bz=ring] svg.bz-rings [data-ring="1"]')));
+    ok('Home’s Practise ring has begun to fill (a few seconds, still 0m in whole minutes)', !!(await page.$(LAYOUT === 'original' ? '[data-bz=ring] svg.bz-rings [data-ring="1"]' : '.ens-goal svg.bz-rings [data-ring="1"]')));
     /* the Practice page and the grown-ups' report name the top trap */
     await go(page, '#/practice');
     ok('the Practice page names the top trap and opens the Coach', /What catches you most: Commas/.test(await txt(page, '[data-coach-card]')) && !!(await page.$('[data-coach-card] a[href="#/coach"]')));
@@ -150,7 +150,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
     await page.fill('[data-targets] input >> nth=0', '45', { timeout: 3000 }).catch(() => {}); await page.dispatchEvent('[data-targets] input >> nth=0', 'change', {}, { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(200);
     ok('a target set here is this child’s own', await K(page, () => window.__bz.S.h.kids[0].targets.app === 45));
     await go(page, '#/home');
-    ok('…and Home’s App line reads against it', /\/ 45m|goal of 45m/.test(await ev(page, '[data-bz=ring]', (e) => e.innerText)));
+    ok('…and Home’s App line reads against it', /\/ 45m|goal of 45m|goal 45m/.test(await ev(page, LAYOUT === 'original' ? '[data-bz=ring]' : '.ens-goal', (e) => e.innerText)));
   }
   if (phone && !dark) {
     for (const h of ['#/coach', '#/coach/days', '#/practice', '#/grownups']) { await go(page, h); const w2 = await page.evaluate(() => document.documentElement.scrollWidth); ok(`phone: ${h} does not scroll sideways (${w2}px)`, w2 <= 390); }
@@ -165,8 +165,8 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
 {
   const { ctx, page } = await ctxFor({});
   await page.goto(BASE + '?demo#/home'); await page.waitForTimeout(900);
-  const t = await ev(page, '[data-bz=ring]', (e) => e.innerText.replace(/\s+/g, ' '));
-  ok(`the sample's rings read its own day (${t})`, /App time 13m \/ 20m/.test(t) && /Practise time 9m \/ 10m/.test(t));
+  const t = await ev(page, LAYOUT === 'original' ? '[data-bz=ring]' : '.ens-goal', (e) => e.innerText.replace(/\s+/g, ' '));
+  ok(`the sample's rings read its own day (${t})`, LAYOUT === 'original' ? /App time 13m \/ 20m/.test(t) && /Practise time 9m \/ 10m/.test(t) : /13m App time · goal 20m/.test(t) && /9m Practise time · goal 10m/.test(t));
   await go(page, '#/coach');
   ok('the sample’s Coach names its worst trap', /word classes/i.test(await txt(page, '[data-coach=read]')));
   ok('the sample saves nothing', await page.evaluate(() => !localStorage.getItem('bizzing-english.household')));
