@@ -27,6 +27,8 @@ import { activityLog } from '../family.js';
 import HOUR from '../data/hour-words.json';
 import { WORKS } from '../data/library.js';
 import { sfx } from '../sound.js';
+import { hero, lookOf } from '../looks.js';
+import '../../styles/looks.css';
 import { EXPLORE_GAMES, EXPLORE_TOOLS } from '../data/explore.js';
 
 /* ---------- the layout switch ---------- */
@@ -49,6 +51,8 @@ const go1 = (label, href, ic = 'next') => A(href, `${icon(ic)}<span>${esc(label)
 const go2 = (label, href, ic = '') => A(href, `${ic ? icon(ic) : ''}<span>${esc(label)}</span>`, 'ens-btn');   // a quiet one
 const row = (href, ic, label, sub = '', attrs = '') => A(href, `${icon(ic)}<span class="ens-row-t">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${icon('next')}`, 'ens-row', attrs);
 const tile = (href, pic, label, sub = '', attrs = '') => A(href, `<span class="ens-pic" style="background-image:url('${esc(pic)}')"></span><span class="ens-tile-t"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`, 'ens-tile', attrs);
+/* a game's tile IS the game: its colour and its character (Bee's play pictures), never a painting it no longer opens on */
+const gtile = (id, href, label, sub) => A(href, `<span class="ens-pic lk-pic" data-look="${lookOf(id)}">${hero(id)}</span><span class="ens-tile-t"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`, 'ens-tile', `data-game="${id}"`);
 const stat = (n, label, href = '') => (href ? A(href, `<b>${n}</b><small>${esc(label)}</small>`, 'ens-stat') : `<div class="ens-stat"><b>${n}</b><small>${esc(label)}</small></div>`);
 const head = (title, { hello = '', acts = '' } = {}) => `<header class="ens-head">${hello ? `<p class="ens-hello">${esc(hello)}</p>` : ''}<div class="ens-head-row"><h1>${esc(title)}</h1><div class="ens-head-acts">${acts}<a class="ens-ic" href="#/search" aria-label="Search any word, book or stop">${icon('search')}</a></div></div></header>`;
 const sec = (title, inner, cls = '') => `<section class="ens-sec ${cls}"><h2>${esc(title)}</h2>${inner}</section>`;
@@ -108,9 +112,9 @@ const STOPS_BY_ID = () => _byId || (_byId = new Map(STRANDS.flatMap((s) => stops
 const wpic = (id) => plate(WORLDS.find((w) => w.id === id) || WORLDS[0], isDark(), true);
 function exploreTab() {
   const feedOff = !!S.h.parent.feedOff;
-  const games = EXPLORE_GAMES.map(([id, href, name, sub, world]) => tile(href, world ? wpic(world) : `art/inkwell/agency${isDark() ? '-night' : ''}-720.webp`, name, sub, `data-game="${id}"`)).join('')
-    + tile('#/stage/podium', 'art/tool-stage-card.webp', 'The Podium', 'Speak against the rivals', 'data-game="podium"');
-  const lib = [['#/library', 'art/story/aesop-hare-tortoise-card.webp', 'Stories', 'told scene by scene'], ['#/library/books', 'art/story/alice-1-card.webp', 'Whole books', 'a chapter a night'],
+  const games = EXPLORE_GAMES.map(([id, href, name, sub, world]) => lookOf(id) ? gtile(id, href, name, sub) : tile(href, world ? wpic(world) : `art/inkwell/agency${isDark() ? '-night' : ''}-720.webp`, name, sub, `data-game="${id}"`)).join('')
+    + gtile('podium', '#/stage/podium', 'The Podium', 'Speak against the rivals');
+  const lib = [['#/library', 'art/story/aesop-hare-tortoise-card.webp', 'Stories', 'told scene by scene'], ['#/library/books', 'art/book/alice-1-card.webp', 'Whole books', 'a chapter a night'],
     ['#/library/myths', wpic('forum'), 'Greek myths', 'and the words they gave us'], ['#/library/poems', wpic('lakeside'), 'Poems', 'to hear and to say'], ['#/library/authors', wpic('study'), 'Authors', 'deep dives'], ['#/library/speeches', wpic('playhouse'), 'Speeches', 'the art of them']]
     .map(([h, p, l, s]) => tile(h, p, l, s)).join('');
   const tools = EXPLORE_TOOLS.map(([id, href, title, kick]) => tile(href, `art/tool-${id}-card.webp`, title, kick)).join('');
@@ -141,8 +145,12 @@ export function simpleShell({ tab, content, inRun = false }) {
     return `<div class="ens" data-ens-look="${look}" data-ens="tabs"><nav class="ens-rail" aria-label="Bizzing English"><a class="ens-brand" href="#/home"><img src="mascot/head.webp" alt=""><span><b>Bizzing</b> English</span></a><div class="ens-tabs">${tabs}</div></nav>
       <main class="ens-main bz-content" id="main" tabindex="-1" data-ens-swipe>${content}</main></div>`;
   }
-  const back = TABS5.find((t) => t.id === (S.ensTab || 'today')) || TABS5[0];
-  return `<div class="ens ens-focus" data-ens-look="${look}" data-ens="focus"><header class="ens-fbar${inRun ? ' run' : ''}"><a class="ens-x" href="${back.href}" data-ens-close aria-label="Close — back to ${back.label}">${icon('close')}</a><span class="ens-fback">${esc(back.label)}</span></header>
+  /* in a hub's mode the X goes to the hub, as Bee's does; everywhere else to the tab it left */
+  const [, hubId, mode] = S.route.name === 'play' ? S.route.parts : [], hub = mode && EXPLORE_GAMES.find((g) => g[0] === hubId);
+  const back = hub ? { href: `#/play/${hubId}`, label: hub[2] } : TABS5.find((t) => t.id === (S.ensTab || 'today')) || TABS5[0];
+  /* a game's colour fills the whole screen: the frame wears the look of the stage inside it */
+  const look5 = content.match(/<section class="(?:stg|se-stage)[^"]*"[^>]*? data-look="(\w+)"/)?.[1] || '';
+  return `<div class="ens ens-focus" data-ens-look="${look}"${look5 ? ` data-look="${look5}"` : ''} data-ens="focus"><header class="ens-fbar${inRun ? ' run' : ''}"><a class="ens-x" href="${back.href}" data-ens-close aria-label="Close — back to ${back.label}">${icon('close')}</a><span class="ens-fback">${esc(back.label)}</span></header>
     <main class="ens-fmain bz-content" id="main" tabindex="-1">${content}</main></div>`;
 }
 

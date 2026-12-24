@@ -104,7 +104,14 @@ notes: its spellbound-app/CLAUDE.md, "THE FIVE-TAB LAYOUT IS THE APP" and "Bee S
   `LAYOUT=simple` runs one in the new layout); **`test/simple-ui.mjs`** holds the five tabs: one close in a frame, at most
   one accent button, no sideways scroll, no cut words, 44 px targets, no emoji, every link on every tab opens a real
   screen, swipe / arrows / Esc, the sample, the switch both ways, no third-party request.
-- **The games' one look** (Bee, 24 Dec: one solid colour and one character a game, the kit's parts) is the next step here.
+- **The games' one look** (owner, 24 Dec: "apply Bee's games look to English's games"): one solid bright colour and one
+  character a game. `src/looks.js` says which look and character a game wears; `styles/looks.css` holds the colours, light
+  and dusk, and nothing else does — a new game is one row in each (`test/games.mjs` holds them together). Sentence Studio
+  sky, Writer's Craft pink, Root Forge orange, Story Ears lilac, the Podium navy; each mode keeps its own character.
+  Honeycomb and grain on the ground (T14), white blocks with a coloured number, one dark button (honey at dusk), progress
+  as blocks, the score the biggest thing at a round's end. The colour fills the whole focus frame. The character watches
+  the play where `stage.js watch()` MEASURES room for it, hops at a right answer, and covers nothing (`simple-ui.mjs`). The X
+  in a hub's mode goes to its hub. **Inkwell is not in it**: it keeps its painted comic and cast.
 
 ## Working style (the user's pace)
 

@@ -21,3 +21,21 @@ export function PNG(buf) {
   const pixels = []; for (let i = 0; i < out.length; i += bpp) pixels.push([out[i], out[i + 1], out[i + 2]]);
   return { w, h, pixels };
 }
+
+/* T14: the largest single region of one colour (the rule's own words: no flat-colour REGION over 6%), and the share of pure white and black.
+   A game's ground is one solid colour by design (src/looks.js): the grain and the honeycomb are what keep it from being a flat region. */
+export function flatness(buf) {
+  const { w, h, pixels } = PNG(buf), N = w * h; let white = 0, black = 0;
+  const key = new Int32Array(N); for (let i = 0; i < N; i++) { const [r, g, b] = pixels[i]; key[i] = (r << 16) | (g << 8) | b; if (r >= 250 && g >= 250 && b >= 250) white++; if (r <= 5 && g <= 5 && b <= 5) black++; }
+  const seen = new Uint8Array(N), stack = new Int32Array(N); let biggest = 0;
+  for (let s = 0; s < N; s++) {
+    if (seen[s]) continue; let top = 0, size = 0; stack[top++] = s; seen[s] = 1; const k = key[s];
+    while (top) { const p = stack[--top]; size++; const x = p % w, y = (p / w) | 0;
+      if (x > 0 && !seen[p - 1] && key[p - 1] === k) { seen[p - 1] = 1; stack[top++] = p - 1; }
+      if (x < w - 1 && !seen[p + 1] && key[p + 1] === k) { seen[p + 1] = 1; stack[top++] = p + 1; }
+      if (y > 0 && !seen[p - w] && key[p - w] === k) { seen[p - w] = 1; stack[top++] = p - w; }
+      if (y < h - 1 && !seen[p + w] && key[p + w] === k) { seen[p + w] = 1; stack[top++] = p + w; } }
+    if (size > biggest) biggest = size;
+  }
+  return { flat: biggest / N, white: white / N, black: black / N };
+}

@@ -2,6 +2,7 @@
    every card and hub mode carries (handover C §1.4, §4.0). The lineup and the level rule are src/hubs.js;
    the stage is src/stage.js; the games themselves are views/play.js. */
 
+import { hero, lookOf } from '../looks.js';
 import { earsCard } from './ears.js';
 import { kid, isDark } from '../app.js';
 import { esc, icon, pageHead } from '../ui.js';
@@ -38,14 +39,14 @@ function inkwellCard() {
 }
 function hubCard(id) {
   const h = HUBS[id], best = Math.max(0, ...h.modes.map((m) => recOf(m).best || 0)), stars = h.modes.reduce((a, m) => a + totalStars(recOf(m)), 0);
-  return `<article class="pcard hubcard" data-card="${id}"><a class="pc-art" href="#/play/${id}" style="background-image:url('${plateUrl(h.world, isDark(), true)}')" aria-label="${esc(h.name)}"><span class="pc-kind">${h.modes.length} modes</span></a>
+  return `<article class="pcard hubcard" data-card="${id}"><a class="pc-art lk-pic" data-look="${lookOf(id)}" href="#/play/${id}" aria-label="${esc(h.name)}">${hero(id)}<span class="pc-kind">${h.modes.length} modes</span></a>
     <div class="pc-body"><h3><a href="#/play/${id}">${esc(h.name)}</a></h3><p class="muted">${esc(h.promise)}</p>
     <div class="pc-modes">${h.modes.map((m) => `<a class="pc-mode" href="#/play/${id}/${m}">${esc(GAMES[m].name)}<small>Level ${playLevel(recOf(m))}${recOf(m).best ? ` · best ${recOf(m).best}` : ''}</small></a>`).join('')}</div>
     <div class="row pc-foot">${best ? `<span class="tag ok">${icon('star')}${stars} star${stars === 1 ? '' : 's'} · best ${best}</span>` : '<span class="tag">New</span>'}<a class="btn small" href="#/play/${id}">${icon('play')}<span>Open</span></a></div></div></article>`;
 }
 function gameCard(id) {
   const g = GAMES[id], rec = recOf(id), L = playLevel(rec);
-  return `<article class="pcard" data-card="${id}"><a class="pc-art" href="#/play/${id}" style="background-image:url('${plateUrl(g.world, isDark(), true)}')" aria-label="${esc(g.name)}"></a>
+  return `<article class="pcard" data-card="${id}"><a class="pc-art${lookOf(id) ? ' lk-pic' : ''}"${lookOf(id) ? ` data-look="${lookOf(id)}"` : ` style="background-image:url('${plateUrl(g.world, isDark(), true)}')"`} href="#/play/${id}" aria-label="${esc(g.name)}">${hero(id)}</a>
     <div class="pc-body"><h3><a href="#/play/${id}">${esc(g.name)}</a></h3><p class="muted">Practises ${esc(g.practises)}.</p>
     ${levelChip(id, { compact: true })}
     <div class="row pc-foot">${rec.best > 0 ? `<span class="tag ok">${icon('star')}Your best: ${rec.best}</span>` : '<span class="tag">New</span>'}${starsAt(rec, L) ? starRow(starsAt(rec, L)) : ''}<a class="btn small" href="#/play/${id}">${icon('play')}<span>Play</span></a></div></div></article>`;
@@ -56,7 +57,7 @@ export function hubView(id) {
   const h = HUBS[id], k = kid();
   const stars = h.modes.reduce((a, m) => a + totalStars(recOf(m)), 0), best = Math.max(0, ...h.modes.map((m) => recOf(m).best || 0));
   const tiles = h.modes.map((m) => { const g = GAMES[m], rec = recOf(m), L = playLevel(rec);
-    return `<article class="htile" data-mode="${m}"><a class="ht-art" href="#/play/${id}/${m}" style="background-image:url('${plateUrl(g.world, isDark(), true)}')" aria-label="Play ${esc(g.name)}"><span class="ht-lv">Level ${L}</span></a>
+    return `<article class="htile" data-mode="${m}"><a class="ht-art" href="#/play/${id}/${m}" aria-label="Play ${esc(g.name)}">${hero(m)}<span class="ht-lv">Level ${L}</span></a>
       <div class="ht-text"><h3>${esc(g.name)}</h3><p class="ht-promise">${esc(g.promise || g.how)}</p></div>
       ${levelChip(m)}
       <div class="ht-foot"><span class="ht-best">${rec.best ? `${icon('star')}Best ${rec.best}` : 'New to you'}</span>${starRow(starsAt(rec, L))}<a class="btn ht-play" href="#/play/${id}/${m}">${icon('play')}<span>Play</span></a></div></article>`; }).join('');
@@ -64,6 +65,6 @@ export function hubView(id) {
     id: 'hub-' + id, world: h.world, dark: isDark(), mods: 'stg-hub',
     left: { v: stars, l: `star${stars === 1 ? '' : 's'}` }, right: { v: best || '—', l: 'best' }, title: h.name,
     chip: `<span class="lvtag">${h.modes.length} modes · ${esc(k.name)}’s levels</span>`,
-    main: `<div class="htiles" data-n="${h.modes.length}">${tiles}</div>`,
+    main: `${hero(id, 'lk-hub')}<div class="htiles" data-n="${h.modes.length}">${tiles}</div>`,
   })}</div>`;
 }

@@ -19,7 +19,8 @@ import { S, kid, save, render, isDark } from '../app.js';
 import { esc, icon, btn, mascot } from '../ui.js';
 import { GAMES } from '../games.js';
 import { playLevel } from '../hubs.js';
-import { stage } from '../stage.js';
+import { stage, watchStage } from '../stage.js';
+import { hero } from '../looks.js';
 import { levelChip, levelTag } from './hubs.js';
 import { missCard } from '../miss.js';
 import { sfx } from '../sound.js';
@@ -136,7 +137,7 @@ function fitForge() {
   const el = typeof document !== 'undefined' && document.querySelector('.fg-stage[data-fit]'); if (!el) return;
   el.style.height = '4000px';
   const r = el.getBoundingClientRect(), below = Math.max(0, document.documentElement.scrollHeight - (r.bottom + scrollY));
-  roomH = Math.max(380, Math.floor(innerHeight - (r.top + scrollY) - below)); el.style.height = `${roomH}px`;
+  roomH = Math.max(380, Math.floor(innerHeight - (r.top + scrollY) - below)); el.style.height = `${roomH}px`; watchStage(el);
 }
 const fitLater = () => { if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(fitForge); };
 if (typeof window !== 'undefined') { let t = null; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fitForge, 140); }); }
@@ -155,12 +156,12 @@ export function forgeTitle(r, challenge = '') {
   const demo = `<div class="fg-demo" aria-hidden="true"><span class="fg-term fg-prefix"><b>re-</b><small>again</small></span><i class="fg-plus">+</i><span class="fg-term fg-root"><b>port</b><small>carry</small></span><i class="fg-eq">=</i><b class="fg-word">report</b></div>`;
   return `<div class="game">${onStage({ id: 'title-root', world: gm.world, dark: isDark(), mods: 'stg-title-card fg-stage',
     left: { v: bookSize(book), l: 'in your book' }, right: { v: stars, l: `star${stars === 1 ? '' : 's'}` }, title: gm.name, chip: levelTag(L, rankOf(book).name),
-    main: `<div class="stg-paper stg-howto fg-howto" data-play>${demo}<p class="stg-lead">${esc(gm.how)}</p>${levelChip('root', { stars: true })}
-      <p class="gb-level"><b>Level ${L}</b> · ${esc(gm.levels[L])} — ${cfg.tray} parts, an anvil of ${cfg.slots}.</p>
+    main: `<div class="stg-howto lk-title fg-howto" data-play>${hero('root')}${demo}<p class="stg-lead">${esc(gm.how)}</p>${levelChip('root', { stars: true })}
+      <p class="gb-level">${esc(gm.levels[L].charAt(0).toUpperCase() + gm.levels[L].slice(1))} — ${cfg.tray} parts, an anvil of ${cfg.slots}.</p>
       ${rankBar(book)}
       <div class="fg-load${ready ? ' done' : ''}" data-forge-load><span>${ready ? 'The forge is hot.' : LOAD.state === 'error' ? 'Bee’s word list did not load.' : `Lighting the forge — Bee’s words ${LOAD.pct}%`}</span><span class="fg-bar"><i style="width:${ready ? 100 : LOAD.pct}%"></i></span></div>
-      <p class="note">Three rounds, then a final: ${esc(gm.final.charAt(0).toLowerCase() + gm.final.slice(1))}. A coin for each word forged first time, in a round at least half words. Keys: ${esc(gm.keys)} — or drag, or tap.</p>${r.err ? `<p class="note" role="alert">${esc(r.err)}</p>` : ''}</div>`,
-    controls: `${btn('Forge Book', 'forge-book', { ic: 'book', cls: 'out stg-pair' })}${btn('Start', 'game-start', { ic: 'next', cls: 'stg-go' })}${challenge}`, fit: true })}</div>`;
+      <p class="note lk-keys">Keys: ${esc(gm.keys)}</p>${r.err ? `<p class="note" role="alert">${esc(r.err)}</p>` : ''}</div>`,
+    controls: `${btn('Forge Book', 'forge-book', { ic: 'book', cls: 'out stg-pair' })}${btn('Play', 'game-start', { ic: 'play', cls: 'stg-go' })}${challenge}`, fit: true })}</div>`;
 }
 
 /* the play: the anvil, the plaque of the last word forged, the tray, and Lift · Strike · Done */

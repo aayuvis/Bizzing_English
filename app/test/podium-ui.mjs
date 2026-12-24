@@ -20,7 +20,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { checkPageHead } from '../src/integration/shell-check.mjs';
 import { makeBackup } from '../src/backup.js';
-import { PNG } from './_png.mjs';
+import { flatness } from './_png.mjs';
 import * as A from './podium-audio.mjs';
 
 const BUILD = process.env.BZ_BUILD || new URL('../build', import.meta.url).pathname, SITE = '/tmp/bz-english-podium-' + process.pid, PORT = 8990 + Math.floor(Math.random() * 100);
@@ -122,12 +122,10 @@ if (want(1)) {
     ok(`${tag}: no sideways scroll (${sym.scroll})`, sym.scroll <= (phone ? 390 : 1280));
     /* T14 */
     await page.evaluate(() => document.querySelectorAll('.stg *').forEach((e) => { e.style.animation = 'none'; }));
-    const png = await (await page.$('.stg')).screenshot(), shot = PNG(png), bins = new Map(); let white = 0, black = 0;
+    const png = await (await page.$('.stg')).screenshot(), { flat, white, black } = flatness(png);
     if (process.env.BZ_SHOTS) writeFileSync(`${process.env.BZ_SHOTS}/podium-${tag.replace(' ', '-')}.png`, png);
-    for (const [r, g, b] of shot.pixels) { if (r >= 250 && g >= 250 && b >= 250) white++; if (r <= 5 && g <= 5 && b <= 5) black++; const k = (r >> 3) << 10 | (g >> 3) << 5 | b >> 3; bins.set(k, (bins.get(k) || 0) + 1); }
-    const N = shot.pixels.length, flat = Math.max(...bins.values()) / N;
     ok(`${tag}: T14 no flat colour over 6% of the stage (${(flat * 100).toFixed(1)}%)`, flat <= 0.06);
-    ok(`${tag}: T14 no pure white or black over 2% (${((white / N) * 100).toFixed(1)}% / ${((black / N) * 100).toFixed(1)}%)`, white / N <= 0.02 && black / N <= 0.02);
+    ok(`${tag}: T14 no pure white or black over 2% (${(white * 100).toFixed(1)}% / ${(black * 100).toFixed(1)}%)`, white <= 0.02 && black <= 0.02);
     /* ST4: while recording, the text stays in view and the page does not scroll */
     await page.click('[data-act=pd-start]'); await page.waitForTimeout(700);
     const st4 = await page.evaluate(() => { const fr = document.querySelector('.pd-frame').getBoundingClientRect(), tb = document.querySelector('.bz-tabbar'), lim = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().top : innerHeight, stop = document.querySelector('[data-act=pd-stop]').getBoundingClientRect();

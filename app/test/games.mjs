@@ -530,4 +530,12 @@ ok('the clue check catches a clue that names the answer', [{ ...plant, clues: [.
 ok('the plain-version check catches a planted quotation', !Object.values({ ...plain, x: RHETORIC[0].text }).every((p) => !Object.values(TEXTS).some((t) => t.includes(p))));
 const h0 = HUNTS[0], brokenHunt = { ...h0, sentences: h0.sentences.map((x, i) => (i === (h0.at + 1) % h0.sentences.length ? x + ' It was like a dream.' : x)) };
 ok('the hunt check catches a planted simile in a neighbouring sentence', !brokenHunt.sentences.every((x, i) => i === brokenHunt.at || !/\blike\b/i.test(x)));
+/* the games' one look (src/looks.js, styles/looks.css): each look a colour of its own by day and at dusk, each game a character of its own that exists */
+{ const { LOOKS, lookOf } = await import('../src/looks.js'), { readFileSync, existsSync } = await import('node:fs');
+  const css = readFileSync(new URL('../styles/looks.css', import.meta.url), 'utf8'), looks = [...new Set(Object.values(LOOKS).map((x) => x[0]))];
+  const day = looks.map((l) => css.match(new RegExp(`(?:^|\\s)\\[data-look="${l}"\\] \\{ --g: (#\\w{6})`, 'm'))?.[1]), dusk = looks.map((l) => css.match(new RegExp(`data-bz-dark\\] \\[data-look="${l}"\\] \\{ --g: (#\\w{6})`))?.[1]);
+  ok(`looks: ${looks.length} looks, each its own colour by day and another at dusk`, day.every(Boolean) && dusk.every(Boolean) && new Set([...day, ...dusk]).size === looks.length * 2, JSON.stringify([day, dusk]));
+  const heroes = Object.values(LOOKS).map((x) => x[1]);
+  ok('looks: every game has a character of its own, and its picture exists', new Set(heroes).size === heroes.length && heroes.every((h) => existsSync(new URL(`../public/avatars/${h}.webp`, import.meta.url))));
+  ok('looks: a stage finds its game from its id; Inkwell keeps its painted comic', lookOf('title-builder') === 'studio' && lookOf('podium-plan') === 'podium' && lookOf('book-root') === 'root' && !lookOf('inkwell')); }
 done();

@@ -15,6 +15,7 @@
    Rules: src/ears.js (pure, test/ears.mjs). Coins: one a question right first time when the run reached
    50%, five a level passed — paid once, at the end, through app.js pay(). */
 
+import { hero } from '../looks.js';
 import '../../styles/ears.css';
 import { S, kid, save, render, pay, checkMedals, isDark, confetti } from '../app.js';
 import { esc, icon, btn, link, pageHead, mascot } from '../ui.js';
@@ -181,9 +182,9 @@ function levelChips(rec) {
 function titleView(r) {
   const k = kid(), rec = recOf(), L = earsLevel(rec), fr = treeFruit(rec).length, gold = treeFruit(rec).filter((f) => f.gold).length;
   const plate = abs(`art/w-garden${isDark() ? '-night' : ''}.webp`);
-  return `<div class="se-wrap"><section class="se-stage se-title" style="--se-plate:url('${plate}')">
+  return `<div class="se-wrap"><section class="se-stage se-title" data-look="ears" style="--se-plate:url('${plate}')">
     <div class="se-hud"><span class="se-stat"><b>${fr}</b><small>stories heard</small></span><span class="se-mid"><span class="se-lv">Level ${L}</span></span><span class="se-stat"><b>${gold}</b><small>golden</small></span></div>
-    <div class="se-treebox">${treeSVG(rec)}<img class="se-quill" src="${mascot('point')}" alt=""><img class="se-me" src="${avatarOf(k)}" alt=""></div>
+    <div class="se-treebox">${treeSVG(rec)}${hero('ears', 'se-quill')}<img class="se-me" src="${avatarOf(k)}" alt=""></div>
     <p class="se-says">${r.drop ? `Let’s warm up on Level ${L}. You can move back up any time.` : `Level ${L}: ${esc(LEVELS[L].says)}. Listen to the story, then tap the picture.`}</p>
     <div class="se-controls">${btn('Listen', 'se-start', { ic: 'speaker', cls: 'se-big' })}</div>
     ${levelChips(rec)}
@@ -223,7 +224,7 @@ function stageView(r) {
     : g.phase === 'between' ? btn(g.si + 1 < g.stories.length ? 'Next story' : 'See how you did', 'se-story', { ic: 'next', cls: 'se-big' })
     : g.phase === 'miss' ? btn('Continue', 'se-next', { ic: 'next', cls: 'se-big' })
     : `${btn('Hear the question again', 'se-ask', { ic: 'speaker', cls: 'se-q' })}${listenBtn(`Hear the story again (${g.listens})`)}${q?.kind === 'order' && g.placed.length && g.phase === 'ask' ? btn('Take one back', 'se-undo', { ic: 'undo', cls: 'out' }) : ''}`;
-  return `<div class="se-wrap"><section class="se-stage se-play se-ph-${g.phase}" style="--se-plate:url('${plate}')" data-phase="${g.phase}">${hud(r, st)}
+  return `<div class="se-wrap"><section class="se-stage se-play se-ph-${g.phase}" data-look="ears" style="--se-plate:url('${plate}')" data-phase="${g.phase}">${hud(r, st)}
     <div class="se-centre">${body}</div><div class="se-controls">${controls}</div></section></div>`;
 }
 function askView(g, q, st) {
@@ -255,8 +256,8 @@ function doneView(r) {
     return `<li><img src="${storyArt(st.passage, true)}" alt=""><span><b>${esc(src?.title || '')}</b><small>${src ? `${esc(src.book)}, ${esc(src.author)} (${src.year}) · ${esc(src.cite)}` : ''}</small><small>${rs.filter((y) => y.ok).length} of ${rs.length} right</small></span></li>`; }).join('');
   const missed = s.missed && storyById(s.missed), next = missed ? { href: `#/story/${missed.passage}`, label: `Hear “${sourceOf(missed)?.title}” with the words`, why: 'the story you missed most — the words light up as she reads' }
     : { href: '#/library', label: 'Find a story in the Library', why: 'a clean round — every story there is told aloud' };
-  return `<div class="se-wrap"><section class="se-stage se-done" style="--se-plate:url('${abs(`art/w-garden${isDark() ? '-night' : ''}.webp`)}')">
-    <div class="se-donecard"><span class="kick">Round finished</span>${stars}
+  return `<div class="se-wrap"><section class="se-stage se-done" data-look="ears" style="--se-plate:url('${abs(`art/w-garden${isDark() ? '-night' : ''}.webp`)}')">
+    <div class="se-donecard">${hero('ears')}<span class="kick">Round finished</span>${stars}
       <div class="se-stats"><span><b>${s.right}/${s.total}</b><small>right first time</small></span><span><b>${s.total ? Math.round(s.pct * 100) : 0}%</b><small>accuracy</small></span><span><b>${r.coins}</b><small>coins</small></span><span><b>${treeFruit(rec).length}</b><small>on your tree</small></span></div>
       <p class="se-lvchange">${lv}</p>
       <p style="margin:0">You practised listening for ${s.kinds.map((x) => KIND_SAYS[x]).join(', ')}.${r.coins ? '' : s.pct != null && s.pct < 0.5 ? ' Coins come when half or more are right.' : ''}</p>

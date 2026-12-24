@@ -18,6 +18,7 @@ import { builderNew, builderStep, rushNew, rushStep, whoRound, figureRound, figu
 import { HUBS, isHub, hubOf, playLevel, setPick, settleLevel } from '../hubs.js';
 import { missCard } from '../miss.js';
 import { stage, plateUrl, afterRender, stillScene, onHidden } from '../stage.js';
+import { hero } from '../looks.js';
 import { playView as cardsView, hubView, levelChip, levelTag, starRow } from './hubs.js';
 import { FIGURES } from '../data/literature.js';
 import { RHETORIC } from '../data/language.js';
@@ -281,13 +282,13 @@ function titleStage(id, r) {
   const gm = GAMES[id], k = kid(), rec = k.games[id] || {}, L = playLevel(rec), pool = r.ready ? levelPool(id, L) : null, c = pool ? memCounts(pool.items, pool.key, memOf(rec)) : null;
   const stars = Object.values(rec.stars || {}).reduce((a, b) => a + (b || 0), 0);
   return `<div class="game">${stage({ id: 'title-' + id, world: gm.world, dark: isDark(), mods: 'stg-title-card',
-    left: { v: rec.best || '—', l: 'best' }, right: { v: stars, l: `star${stars === 1 ? '' : 's'}` }, title: gm.name, chip: levelChip(id, { stars: true }),
-    main: `<div class="stg-paper stg-howto" data-play><img class="stg-quill" src="${mascot('wave')}" alt=""><p class="stg-lead">${esc(gm.how)}</p>
-      <p class="gb-level"><b>Level ${L}</b> · ${esc(gm.levels[L])}</p>
-      <p class="gb-mem" data-mem>${c ? `<b>${c.fresh}</b> new to you · <b>${c.back}</b> to win back · pool ${c.pool}` : 'Getting the cards ready…'}</p>
-      <p class="note">A run is ${RUN_ROUNDS} rounds and a final — ${esc(gm.final.charAt(0).toLowerCase() + gm.final.slice(1))}. Stars and coins come only from what you get right: half right earns the first star.</p>
-      <p class="note">Keys: ${esc(gm.keys)} — or just tap.</p>${r.err ? `<p class="note" role="alert">${esc(r.err)}</p>` : ''}</div>`,
-    controls: `${btn('Start', 'game-start', { ic: 'next', cls: 'stg-go' })}${challengeButton(id, k, rec)}`, fit: true })}</div>`;
+    left: { v: rec.best || '—', l: 'best' }, right: { v: stars, l: `star${stars === 1 ? '' : 's'}` }, title: gm.name, chip: `<span class="lvtag"><b>Level ${L}</b></span>`,
+    main: `<div class="stg-howto lk-title" data-play>${hero(id)}<p class="stg-lead">${esc(gm.how)}</p>
+      ${levelChip(id, { stars: true })}<p class="gb-level">${esc(gm.levels[L].charAt(0).toUpperCase() + gm.levels[L].slice(1))}</p>
+      <p class="gb-mem" data-mem>${c ? `<b>${c.fresh}</b> new to you${c.back ? ` · <b>${c.back}</b> to win back` : ''}` : 'Getting the cards ready…'}</p>
+      <p class="note">${RUN_ROUNDS} rounds, then a final. Half right earns the first star.</p>
+      <p class="note lk-keys">Keys: ${esc(gm.keys)}</p>${r.err ? `<p class="note" role="alert">${esc(r.err)}</p>` : ''}</div>`,
+    controls: `${btn('Play', 'game-start', { ic: 'play', cls: 'stg-go' })}${challengeButton(id, k, rec)}`, fit: true })}</div>`;
 }
 /* the title card of a game on its own card (Who Said It?, Plot Line, Root Forge) */
 function titleCard(id, r) {
@@ -307,7 +308,7 @@ function betweenView(id, r) {
   const banked = r.challenge ? '' : `<p class="note gb-banked" data-banked="${run.banked || 0}">${run.banked ? `${run.banked} coin${run.banked === 1 ? '' : 's'} waiting — paid at the finish if the whole run is half right or better${CHANCE[id] ? ', counting out lucky guesses' : ''}.` : 'Coins come for what you get right first time — and reach your wallet at the finish.'}</p>`;
   return `<div class="game">${stage({ id: 'between-' + id, world: gm.world, dark: isDark(), mods: 'stg-between',
     left: { v: x.score, l: 'this round' }, right: { v: runScore(run), l: 'run so far' }, title: nextFinal ? 'Now the final' : `Round ${run.round} done`, chip: levelTag(run.level, `${run.round} of ${RUN_ROUNDS + 1} done`),
-    main: `<div class="stg-paper stack gb-between" data-game="${id}" data-play>${duel}
+    main: `<div class="stg-paper stack gb-between" data-game="${id}" data-play>${hero(id)}<div class="score">${x.score}</div>${duel}
       <div class="gb-stats"><span><b>${pct}</b><small>accuracy</small></span><span><b>${x.met}</b><small>new to you</small></span></div>
       ${x.speed ? `<p class="note">${x.speed} built fast — +${x.speed} time bonus.</p>` : ''}${banked}
       <p class="note">${nextFinal ? `The final: ${esc(gm.final.charAt(0).toLowerCase() + gm.final.slice(1))}.` : 'The next round brings new ones — anything you missed comes back on another day.'}</p></div>`,
@@ -324,7 +325,7 @@ function challengeDoneView(id, r) {
   const gm = GAMES[id], res = r.result, pct = res.pct == null ? '—' : `${Math.round(res.pct * 100)}%`;
   return `<div class="game">${stage({ id: 'done-' + id, world: gm.world, dark: isDark(), mods: 'stg-done gb-done',
     left: { v: res.score, l: 'score' }, right: { v: res.best, l: 'challenge best' }, title: 'Challenge', chip: levelTag(res.played),
-    main: `<div class="stg-paper finish stack" data-play data-coins="0"><img src="${mascot(res.pct >= STAR_LINE ? 'cheer' : 'think')}" alt=""><div class="score">${res.score}</div>
+    main: `<div class="stg-paper finish stack" data-play data-coins="0">${hero(id) || `<img src="${mascot(res.pct >= STAR_LINE ? 'cheer' : 'think')}" alt="">`}<div class="score">${res.score}</div>
       <p>${res.newBest ? 'A new best!' : `Your best is ${res.best}.`} A challenge moves no level and earns no coins — it is for the fun of beating yourself.</p>
       <div class="gb-stats"><span><b>${pct}</b><small>accuracy</small></span><span><b>${res.bestCombo}</b><small>most in a row</small></span></div>
       <a class="gb-next card" href="${esc(res.next.href)}" data-next>${icon('path')}<span><small>Your next step — ${esc(res.next.why)}</small><b>${esc(res.next.label)}</b></span>${icon('next')}</a></div>`,
@@ -337,7 +338,7 @@ function doneView(id, r) {
   const coinLine = res.coins ? `${res.coins} coin${res.coins === 1 ? '' : 's'} to your wallet — for what you got right${lv.firstUp ? `, and level ${lv.after} reached` : ''}.` : res.banked && !res.owed ? `No coins this time: coins come when the whole run is ${half}.` : res.owed && !res.coins ? 'Your coins for today are all earned — come back tomorrow.' : 'No coins this time: coins come for what you get right first time.';
   return `<div class="game">${stage({ id: 'done-' + id, world: gm.world, dark: isDark(), mods: 'stg-done gb-done',
     left: { v: res.score, l: 'run score' }, right: { v: kid().games[id].best, l: r.newBest ? 'a new best' : 'your best' }, title: gm.name, chip: levelTag(res.played),
-    main: `<div class="stg-paper finish stack" data-play data-coins="${res.coins}"><img src="${mascot(res.stars ? 'cheer' : 'think')}" alt="">${starRow(res.stars)}
+    main: `<div class="stg-paper finish stack" data-play data-coins="${res.coins}">${hero(id) || `<img src="${mascot(res.stars ? 'cheer' : 'think')}" alt="">`}<div class="score">${res.score}</div>${starRow(res.stars)}
       <p>Level ${res.played}: ${res.stars ? `${res.stars} star${res.stars === 1 ? '' : 's'}${res.newStars ? ' — your most yet on this level' : ''}` : `no star this time — ${CHANCE[id] ? 'half right, counting out lucky guesses,' : 'half right'} earns the first`}. Rounds ${res.scores.slice(0, RUN_ROUNDS).join(' · ')} · final ${res.scores[RUN_ROUNDS] ?? 0}${res.bonus ? ` (with +${res.bonus} for speed)` : ''}.</p>
       <div class="gb-stats"><span><b>${pct}</b><small>accuracy</small></span><span><b>${res.met}</b><small>new items met</small></span><span><b class="gb-coins">${res.coins}</b><small>coins</small></span></div>
       <p class="note gb-coinline">${esc(coinLine)}</p>

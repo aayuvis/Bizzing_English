@@ -18,7 +18,7 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { checkPageHead } from '../src/integration/shell-check.mjs';
-import { PNG } from './_png.mjs';
+import { flatness } from './_png.mjs';
 
 const BUILD = process.env.BZ_BUILD || new URL('../build', import.meta.url).pathname, SITE = '/tmp/bz-english-ears-' + process.pid, PORT = 8890 + Math.floor(Math.random() * 100);
 if (!existsSync(BUILD)) { console.log('ears-ui: run `npm run build` first'); process.exit(1); }
@@ -135,12 +135,10 @@ if (want(1)) for (const phone of [false, true]) for (const dark of [false, true]
   ok(`${tag}: the pictures are centred within 4 px (${sym.cards.toFixed(1)})`, sym.cards <= 4);
   /* T14: no flat colour over 6%, no pure white or black over 2% of the stage */
   await page.evaluate(() => { document.querySelectorAll('.se-stage *').forEach((e) => { e.style.animation = 'none'; }); document.querySelectorAll('.bz-tabbar, .bz-hdr, header').forEach((e) => { e.style.visibility = 'hidden'; }); });   // the stage itself, not the fixed chrome over it
-  const png = await (await page.$('.se-stage')).screenshot(), shot = PNG(png), bins = new Map(); let white = 0, black = 0;
+  const png = await (await page.$('.se-stage')).screenshot(), { flat, white, black } = flatness(png);
   if (process.env.BZ_SHOTS) { writeFileSync(`${process.env.BZ_SHOTS}/ears-${tag.replace(' ', '-')}.png`, png); await page.screenshot({ path: `${process.env.BZ_SHOTS}/ears-page-${tag.replace(' ', '-')}.png` }); }
-  for (const [r, g, b] of shot.pixels) { if (r >= 250 && g >= 250 && b >= 250) white++; if (r <= 5 && g <= 5 && b <= 5) black++; const k = (r >> 3) << 10 | (g >> 3) << 5 | b >> 3; bins.set(k, (bins.get(k) || 0) + 1); }
-  const N = shot.pixels.length, flat = Math.max(...bins.values()) / N;
   ok(`${tag}: no flat colour over 6% of the stage (${(flat * 100).toFixed(1)}%)`, flat <= 0.06);
-  ok(`${tag}: no pure white or black over 2% of the stage (${((white / N) * 100).toFixed(1)}% / ${((black / N) * 100).toFixed(1)}%)`, white / N <= 0.02 && black / N <= 0.02);
+  ok(`${tag}: no pure white or black over 2% of the stage (${(white * 100).toFixed(1)}% / ${(black * 100).toFixed(1)}%)`, white <= 0.02 && black <= 0.02);
   await page.evaluate(() => document.querySelectorAll('.bz-tabbar, .bz-hdr, header').forEach((e) => { e.style.visibility = ''; }));
   ok(`${tag}: no page errors and no 4xx/5xx`, page.errs.length === 0, page.errs.slice(0, 3).join(' | '));
   ok(`${tag}: no third-party requests`, page.reqs.every(ALLOWED), page.reqs.filter((u) => !ALLOWED(u)).slice(0, 3).join(' '));

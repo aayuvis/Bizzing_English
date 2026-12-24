@@ -81,6 +81,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
     if (phone) await page.tap(`.ens-tab[data-tab=${id}]`); else await page.click(`.ens-tab[data-tab=${id}]`); await wait(page, 500);
     w = await where(page); const m = await page.evaluate(measure, phone);
     ok(`${tag} ${label}: the tab opens with its title`, w.frame === 'tabs' && w.tab === id && m.h1 === label && w.hash === href, JSON.stringify({ w, h1: m.h1 }));
+    ok(`${tag} ${label}: every picture on it loads (no 404)`, !page.errs.length, page.errs.slice(0, 3).join(' '));
     ok(`${tag} ${label}: at most one accent button`, m.gos <= 1, String(m.gos));
     ok(`${tag} ${label}: no sideways scroll`, m.scrollX <= 0, String(m.scrollX));
     ok(`${tag} ${label}: no words cut off or running off the screen`, !m.cut.length, m.cut.join(' | '));
@@ -148,6 +149,40 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
   ok('the sample (?demo) opens on Today, in the five tabs', w.frame === 'tabs' && w.tab === 'today' && h1 === 'Today', JSON.stringify({ w, h1 }));
   ok('the sample: no page errors', !page.errs.length, page.errs.slice(0, 3).join(' '));
   await ctx.close(); }
+
+/* ---------- the games' one look: a colour and a character each, one way out, the character covering nothing ---------- */
+for (const phone of [true, false]) {
+  const grounds = {};
+  for (const dark of [false, true]) {
+    const { ctx, page } = await ctxFor({ phone, dark }), tag = `${phone ? 'phone' : 'desktop'} ${dark ? 'dusk' : 'light'}`;
+    await page.goto(BASE + '?demo'); await page.waitForSelector('.ens');
+    for (const [id, hash] of [['studio', '#/play/studio'], ['builder', '#/play/studio/builder'], ['rush', '#/play/studio/rush'], ['figure', '#/play/craft/figure'], ['duel', '#/play/craft/duel'], ['root', '#/play/root'], ['ears', '#/ears'], ['podium', '#/stage/podium']]) {
+      await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector('.ens-focus[data-look] :is(.stg, .se-stage)[data-look]', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(500);
+      const look = () => page.evaluate(() => {
+        const f = document.querySelector('.ens-focus'), st = f?.querySelector(':is(.stg, .se-stage)[data-look]'); if (!st) return { missing: true };
+        const vis = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().width > 0, box = (e) => e.getBoundingClientRect();
+        const w = [...st.querySelectorAll('.lk-watch')].find(vis), b = w && box(w);
+        const hit = b ? [...st.querySelectorAll('.stg-main > *, .stg-tray button, .stg-ctl > *')].filter(vis).some((e) => { const r = box(e); return r.left < b.right - 1 && r.right > b.left + 1 && r.top < b.bottom - 1 && r.bottom > b.top + 1; }) : false;
+        const m = st.querySelector('.stg-main');
+        return { ground: getComputedStyle(f).backgroundColor, same: f.dataset.look === st.dataset.look, hero: [...st.querySelectorAll('.lk-hero')].some((e) => e.complete && e.naturalWidth > 0), outs: [...document.querySelectorAll('[data-ens-close], .bz-back')].filter(vis).length, hit, side: document.documentElement.scrollWidth > innerWidth + 1, page: document.documentElement.scrollHeight - innerHeight, inner: m ? m.scrollHeight - m.clientHeight : 0 };
+      });
+      const L = await look(); grounds[`${id}${dark ? ' dusk' : ''}`] = L.ground;
+      ok(`${tag} look ${id}: its colour fills the frame, its character is on it, one way out, nothing scrolls`, !L.missing && L.same && L.hero && L.outs === 1 && !L.side && L.page <= 1 && L.inner <= 1, JSON.stringify(L));
+      if (['builder', 'rush', 'figure', 'duel', 'root'].includes(id)) {
+        await page.click('[data-act=game-start]').catch(() => {}); await page.waitForSelector('.stg-play', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(400);
+        const P = await look(); ok(`${tag} look ${id}, in play: the character covers no word and no button`, !P.missing && !P.hit && !P.side && P.outs === 1, JSON.stringify(P));
+        if (id === 'builder') {   // the words grow after they were measured, as a late font does: the character moves out of the way
+          await page.evaluate(() => { const e = document.querySelector('.stg .prompt'); e.style.setProperty('font-size', '46px', 'important'); }); await page.waitForTimeout(250);
+          const Q = await look(); ok(`${tag} look ${id}: when the words grow the character still covers nothing`, !Q.hit, JSON.stringify(Q)); }
+      }
+    }
+    if (!dark && !phone) { await page.evaluate(() => { location.hash = '#/play/studio/builder'; }); await page.waitForTimeout(500); await page.click('[data-ens-close]'); await page.waitForTimeout(400); ok('the X in a hub\'s mode goes to its hub', (await page.evaluate(() => location.hash)) === '#/play/studio'); }
+    ok(`${tag} look: no page error, no 4xx`, !page.errs.length, page.errs.slice(0, 3).join(' '));
+    await ctx.close();
+  }
+  const day = ['studio', 'figure', 'root', 'ears', 'podium'];
+  ok(`${phone ? 'phone' : 'desktop'}: five looks, five colours by day and five others at dusk`, new Set([...day, ...day.map((x) => x + ' dusk')].map((x) => grounds[x])).size === 10, JSON.stringify(grounds));
+}
 
 await browser.close(); srv.kill();
 console.log(fail ? `simple-ui: ${fail} FAILED of ${n}` : `simple-ui: all ${n} passed`);

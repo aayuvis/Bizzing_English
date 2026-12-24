@@ -18,7 +18,7 @@ import { layout, coinsOf } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
-import { PNG } from './_png.mjs';
+import { flatness } from './_png.mjs';
 
 const BUILD = process.env.BZ_BUILD || new URL('../build', import.meta.url).pathname, SITE = '/tmp/bz-english-games-site' + (process.env.BZ_BUILD ? '-' + process.pid : ''), PORT = 8890 + Math.floor(Math.random() * 100);
 const SHOTS = process.env.BZ_SHOTS || '';   // a folder to save the screenshots the checks look at
@@ -58,22 +58,6 @@ const rec = (page, id) => page.evaluate((g) => { const h = window.__bz.S.h; retu
 const wallet = (page) => page.evaluate(() => { try { const w = JSON.parse(localStorage.getItem('bizzing.wallet') || '{}'); const k = window.__bz.S.h.kids.find((x) => x.id === window.__bz.S.h.active); const me = w[k.name.toLowerCase()] || w.kids?.[k.name.toLowerCase()] || null; return me ? { bal: me.balance ?? me.bal ?? null, n: (me.ledger || me.log || []).length } : null; } catch { return null; } });
 const balance = (page) => coinsOf(page);
 
-/* ---------- T14: flat colour and pure white/black, measured on a screenshot of the stage ---------- */
-function flatness(buf) {
-  const { w, h, pixels } = PNG(buf), N = w * h; let white = 0, black = 0;
-  const key = new Int32Array(N); for (let i = 0; i < N; i++) { const [r, g, b] = pixels[i]; key[i] = (r << 16) | (g << 8) | b; if (r >= 250 && g >= 250 && b >= 250) white++; if (r <= 5 && g <= 5 && b <= 5) black++; }
-  const seen = new Uint8Array(N), stack = new Int32Array(N); let biggest = 0;
-  for (let s = 0; s < N; s++) {
-    if (seen[s]) continue; let top = 0, size = 0; stack[top++] = s; seen[s] = 1; const k = key[s];
-    while (top) { const p = stack[--top]; size++; const x = p % w, y = (p / w) | 0;
-      if (x > 0 && !seen[p - 1] && key[p - 1] === k) { seen[p - 1] = 1; stack[top++] = p - 1; }
-      if (x < w - 1 && !seen[p + 1] && key[p + 1] === k) { seen[p + 1] = 1; stack[top++] = p + 1; }
-      if (y > 0 && !seen[p - w] && key[p - w] === k) { seen[p - w] = 1; stack[top++] = p - w; }
-      if (y < h - 1 && !seen[p + w] && key[p + w] === k) { seen[p + w] = 1; stack[top++] = p + w; } }
-    if (size > biggest) biggest = size;
-  }
-  return { flat: biggest / N, white: white / N, black: black / N };
-}
 /* ---------- T15: the stage's symmetry and the page's scroll ---------- */
 const symmetry = (page) => page.evaluate(() => {
   const st = document.querySelector('.stg'); if (!st) return null;
@@ -287,7 +271,7 @@ for (const dark of [false, true]) {
     { const f = flatness(await shot(page, `${mode}-${dark ? 'dark' : 'light'}-phone`, '.stg')); ok(`${tag} T14 ${mode} (${(f.flat * 100).toFixed(1)}%, ${(f.white * 100).toFixed(1)}%, ${(f.black * 100).toFixed(1)}%)`, f.flat <= 0.06 && f.white <= 0.02 && f.black <= 0.02); }
     if (mode === 'rush') ok(`${tag} T11 Comma Rush: every gap a 44 × 44 target`, await page.evaluate(() => [...document.querySelectorAll('.rush-sent .gap')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; })));
     if (mode === 'builder') {   // a miss on the phone: the card fits too
-      const g = (await R(page)).g; await page.tap(`[data-act=b-pick][data-arg="${g.cur.tiles.findIndex((t) => t.k === 'decoy')}"]`); await page.tap(`[data-act=b-pick][data-arg="${g.cur.tiles.findIndex((t) => t.k === 'main')}"]`); await page.tap('[data-act=b-check]'); await page.waitForTimeout(200);
+      const g = (await R(page)).g; await page.tap(`[data-act=b-pick][data-arg="${g.cur.tiles.findIndex((t) => t.k === 'decoy')}"]`); await page.tap(`[data-act=b-pick][data-arg="${g.cur.tiles.findIndex((t) => t.k === 'main')}"]`); await page.tap('[data-act=b-check]'); await page.waitForTimeout(650);   // the miss card shakes for 0.42 s: measured at rest
       const bad2 = await phoneFit(page); ok(`${tag} T11 the miss card fits the phone`, !bad2.length && !!(await page.$('.miss')), bad2.join('; '));
       ok(`${tag} T15 the miss card: no scroll`, symOk(await symmetry(page)), JSON.stringify(await symmetry(page)));
       await shot(page, `builder-miss-${dark ? 'dark' : 'light'}-phone`, '.stg');

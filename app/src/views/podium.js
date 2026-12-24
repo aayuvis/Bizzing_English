@@ -17,6 +17,7 @@
    the cue cards; 1–3 choose a version, a line or a face; Escape closes a picker. Devices are dragged onto a
    card (pointer: mouse or finger) — or tapped, then a card's "Add it here" is tapped. */
 
+import { hero } from '../looks.js';
 import '../../styles/stage.css';
 import '../../styles/podium.css';
 import { S, kid, save, render, pay, checkMedals, mark, confetti } from '../app.js';
@@ -101,7 +102,7 @@ function lobbyView(k, t) {
   const bracket = `<div class="pd-bracket"><ol class="pd-bench-list">${sd.slice(0, half).map(row).join('')}</ol><ol class="pd-bench-list">${sd.slice(half).map(row).join('')}</ol></div>`;
   const strip = `<ol class="pd-rounds">${ROUNDS.map((rd, i) => { const x = t?.rounds[i], st = !t ? '' : x.done ? 'done' : i === t.round ? 'now' : ''; return `<li class="${st}"><span class="pd-rn">${x?.done ? icon('check') : i + 1}</span><b>${esc(rd.short)}</b><small>${x?.done ? `${x.total}/${ROUND_MAX[i]}${x.verified ? '' : ' · not heard'}` : i === t?.round ? 'next' : `${ROUND_MAX[i]} pts`}</small></li>`; }).join('')}</ol>`;
   const host = `<div class="pd-host stg-paper"><img src="${mascot(t ? 'point' : 'cheer')}" alt=""><p>${esc(t ? `${HOST[RID(t.round)]}` : HOST.lobby)}</p></div>`;
-  const main = `${host}${strip}${bracket}${honest}`;
+  const main = `${hero('podium', 'lk-hub')}${host}${strip}${bracket}${honest}`;
   const go = t ? btn(`${t.round ? 'Continue' : 'Begin'}: round ${t.round + 1}, ${ROUNDS[t.round].title}`, 'pd-go', { ic: 'next', cls: 'stg-go', attrs: 'data-primary' }) : btn(`Enter ${cup}`, 'pd-new', { ic: 'lectern', cls: 'stg-go', attrs: 'data-primary' });
   const hist = (k.contests || []).filter((c) => c.max).slice(-3).reverse();
   return stage({ id: 'podium-lobby', world: 'playhouse', dark: dark(), mods: 'pd pd-lobby',
