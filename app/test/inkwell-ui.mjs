@@ -13,7 +13,7 @@
    board, light and night; and no timer anywhere in a case. Tester mode is on, so the unsigned cases show.
 
    Run after a build:  npx vite build --outDir <dir> && BZ_BUILD=<dir> node test/inkwell-ui.mjs   (SHOTS=<dir> saves screenshots) */
-import { layout } from './_layout.mjs';
+import { layout, shellCheck, headCheck, coinsOf, LAYOUT } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, readFileSync } from 'node:fs';
@@ -54,7 +54,7 @@ const SCROLLERS = () => [...document.querySelectorAll('.stg.ink *')].filter((e) 
 const SCROLLED = []; 
 const shot = async (p, name, sel) => { { const sc = await p.evaluate(`(${SCROLLERS})()`).catch(() => []); if (sc.length) SCROLLED.push(`${name}: ${sc.join(', ')}`); } const e = await p.evaluate(`(${EMO})()`).catch(() => []); if (e.length) (p.emoji ||= []).push(`${name}: ${e.join('')}`); if (!SHOTS && !sel) return null; await wait(p, 350); const o = { path: SHOTS ? `${SHOTS}/${name}.png` : undefined }; return sel ? (await p.$(sel)).screenshot(o) : p.screenshot(o); };
 const ink = (p) => p.evaluate(() => JSON.parse(JSON.stringify({ cs: window.__bz.S.ink?.cs || null, sub: window.__bz.S.ink?.sub, say: window.__bz.S.ink?.say || null, doc: window.__bz.S.ink?.doc, ret: window.__bz.S.ink?.ret || null })));
-const coins = (p) => p.evaluate(() => Number(document.querySelector('.bz-coins')?.textContent.replace(/[^\d]/g, '') || 0));
+const coins = (p) => coinsOf(p);
 async function makeKid(page) {
   await page.goto(BASE); await wait(page, 600);
   await page.click('[data-act=ob-start]'); await page.fill('#obn', 'Mira'); await page.click('[data-act=ob-name]');
@@ -174,8 +174,8 @@ async function playCase0({ phone = false, dark = false, touch = false }) {
   await go(page, '#/inkwell'); await page.waitForSelector('.ink-hub');
   /* checkShell measures the chrome and, on Home, Home's own tiles; on the Agency only the chrome applies */
   const HOME_ONLY = /tile|journey card|tip card|quote card|primary buttons on home|top tiles|home grid|on phone home/i;
-  const shellF = (await checkShell(page, { phone })).filter((f) => !HOME_ONLY.test(f)); ok(`${tag}: the Agency keeps the family shell (checkShell [] for the chrome)`, shellF.length === 0, shellF.join('; '));
-  const headF = await checkPageHead(page, { phone }); ok(`${tag}: the Agency's page head matches Bee (checkPageHead [])`, headF.length === 0, headF.join('; '));
+  const shellF = (await shellCheck(page, { phone })).filter((f) => !HOME_ONLY.test(f)); ok(`${tag}: the Agency keeps the family shell (checkShell [] for the chrome)`, shellF.length === 0, shellF.join('; '));
+  const headF = await headCheck(page, { phone }); ok(`${tag}: the Agency's page head matches Bee (checkPageHead [])`, headF.length === 0, headF.join('; '));
   ok(`${tag}: the Agency shows the office, the casebook wall, the shelf, the Ledger and the Reading Door`, await page.evaluate(() => ['.ag-scene', '.ag-wall', '.ag-shelf', '.ag-door', '.ag-led'].every((q) => document.querySelector(q))));
   ok(`${tag}: one primary action, "Start your first case"`, await page.evaluate(() => document.querySelectorAll('.ink-hub .btn.ink-go').length === 1 && /first case/i.test(document.querySelector('[data-ink=continue]').textContent)));
   ok(`${tag}: the Agency is the painting (the plate and Quill's cut-out load, no stand-ins)`, await page.evaluate(() => /url\(/.test(document.querySelector('.ag-scene').style.getPropertyValue('--ag')) && !!document.querySelector('.ag-quill img') && !document.querySelector('.ink-hub .ink-standin, .ink-hub .ink-stk-drawn')));
@@ -348,7 +348,7 @@ async function playCase0({ phone = false, dark = false, touch = false }) {
   if (!touch) { await go(page, '#/inkwell/map'); ok(`${tag}: the map walks the detective to the next pin`, !!(await page.$('.mp-walker:not(.still)')) && !!(await page.$('.mp-pin.cur'))); await shot(page, nm('map-walk')); }
   /* the other rooms open: Training Desk, Word Hoard, Detective School */
   for (const [h, sel, name] of [['#/inkwell/desk/case-00', '.tdesk', 'training-desk'], ['#/inkwell/hoard', '.hoard', 'hoard'], ['#/inkwell/school', '.chalks', 'school'], ['#/inkwell/detective', '.pd-grid', 'coats']]) {
-    await go(page, h); ok(`${tag}: ${h} draws`, !!(await page.$(sel))); const f = await checkPageHead(page, { phone }); ok(`${tag}: ${h} page head matches Bee`, f.length === 0, f.join('; ')); await shot(page, nm(name));
+    await go(page, h); ok(`${tag}: ${h} draws`, !!(await page.$(sel))); const f = await headCheck(page, { phone }); ok(`${tag}: ${h} page head matches Bee`, f.length === 0, f.join('; ')); await shot(page, nm(name));
     const w = await page.evaluate(() => document.documentElement.scrollWidth); ok(`${tag}: ${h} does not scroll sideways (${w})`, w <= (phone ? 390 : 1280));
   }
   if (!phone) { await go(page, '#/inkwell/school/spotter'); await wait(page, 600); ok(`${tag}: Clue Spotter is the one timed drill: a clock, from a solved case`, !!(await page.$('.stg-time')) && (await page.$$('.sp-w')).length > 0); await shot(page, nm('spotter')); await go(page, '#/inkwell'); }

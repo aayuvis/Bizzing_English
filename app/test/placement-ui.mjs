@@ -3,7 +3,7 @@
    and by TAP (phone); a wrong answer holds until "Got it"; the result is shown and lands in k.place; nothing is
    passed, paid or mastered. Skip still goes straight to the first stop; taking it again only moves forward.
    No page errors, no 4xx, no third-party request, no sideways scroll. Run after `npm run build`. */
-import { layout } from './_layout.mjs';
+import { layout, shellCheck, headCheck, coinsOf, LAYOUT } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
@@ -72,7 +72,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
   await page.waitForTimeout(1200);
   ok(`${tag}: the check opens at #/place/first`, /#\/place\/first$/.test(page.url()), page.url());
   ok(`${tag}: the first question is on screen`, (await place(page))?.phase === 'word' && await page.locator('.pl-item .opt').first().isVisible());
-  const ph = await checkPageHead(page, { phone }); ok(`${tag}: the check's page head matches the family's`, ph.length === 0, ph.join('; '));
+  const ph = await headCheck(page, { phone }); ok(`${tag}: the check's page head matches the family's`, ph.length === 0, ph.join('; '));
   ok(`${tag}: the check does not scroll sideways (${await wide(page)}px)`, (await wide(page)) <= W);
   ok(`${tag}: no emoji in a control or heading`, (await emoji(page)).length === 0);
 

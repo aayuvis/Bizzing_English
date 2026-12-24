@@ -72,6 +72,8 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
   await shot(page, `${phone ? 'phone' : 'desk'}-${dark ? 'dark' : 'light'}-frame`);
   await page.click('[data-ens-close]'); await wait(page, 500); w = await where(page);
   ok(`${tag}: the X returns to the tab it left (Today)`, w.frame === 'tabs' && w.tab === 'today', JSON.stringify(w));
+  { const g = await page.evaluate(() => { const e = document.querySelector('.ens-goal'); return e && { text: e.innerText.replace(/\s+/g, ' '), rings: e.querySelectorAll('svg.bz-rings circle').length, coach: e.getAttribute('href') }; });
+    ok(`${tag}: Today keeps Bee's three rings as the daily goal, and they open the Coach`, !!g && /App time[\s\S]*Practise time[\s\S]*Right answers/.test(g.text) && g.rings >= 3 && g.coach === '#/coach' && !/learn/i.test(g.text), JSON.stringify(g)); }
 
   /* 2. every tab, and every link on it */
   const seen = new Set();

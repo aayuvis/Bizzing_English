@@ -21,15 +21,13 @@ import { stars, lockSay } from './atlas.js';
 import { avatarOf } from './pages.js';
 import { bookOf } from './home.js';
 import { storyCard } from './stories.js';
-import { HUBS, CARDS } from '../hubs.js';
-import { GAMES } from '../games.js';
-import { TOOLS } from '../tools.js';
 import { balance } from '../family.js';
-import { todayMetrics, targets, fmtMins } from '../coach.js';
+import { todayMetrics, targets, fmtMins, ringsSVG, RING_COL, allClosed } from '../coach.js';
 import { activityLog } from '../family.js';
 import HOUR from '../data/hour-words.json';
 import { WORKS } from '../data/library.js';
 import { sfx } from '../sound.js';
+import { EXPLORE_GAMES, EXPLORE_TOOLS } from '../data/explore.js';
 
 /* ---------- the layout switch ---------- */
 /* window.BZ_LAYOUT is a build's or a test's own choice ('original' | 'simple'), as Bee's SB_LAYOUT; else the device's */
@@ -65,7 +63,9 @@ function todayTab() {
   const hero = `<article class="ens-hero" data-next><span class="ens-pic" style="background-image:url('${plate(w, isDark(), true)}')"></span>
     <div class="ens-hero-b"><p class="ens-kick">${nx.resume ? 'Finish what you started' : 'Up next'}</p><h2>${esc(what)}</h2>${meta ? `<p class="ens-meta">${esc(meta)}</p>` : ''}${go1(nx.resume ? 'Continue' : 'Start', '#/continue', 'play')}</div></article>`;
   const m = todayMetrics(k, activityLog()), t = targets(k);
-  const goal = `<div class="ens-stats" data-goal>${stat(m.words, `right answers · goal ${t.words}`, '#/coach')}${stat(fmtMins(m.prac), `practising · goal ${fmtMins(m.tPrac)}`, '#/coach')}${stat(fmtMins(m.app), `in the app · goal ${fmtMins(m.tApp)}`, '#/coach')}</div>`;
+  /* Bee's three rings stay the daily goal (owner, 10 Oct): no number inside a ring, the numbers beside it, and the card never calls time learning */
+  const ln = (i, label, v, goal) => `<span class="ens-goal-r"><i style="background:${RING_COL[i][0]}"></i><b>${v}</b><small>${label} · goal ${goal}</small></span>`;
+  const goal = `<a class="ens-goal" href="#/coach" data-coach-open data-goal>${ringsSVG(96, [m.pApp, m.pPrac, m.pWords])}<span class="ens-goal-b"><span class="ens-kick">Daily goal${allClosed(m) ? ' · all three closed' : ''}</span>${ln(0, 'App time', fmtMins(m.app), fmtMins(m.tApp))}${ln(1, 'Practise time', fmtMins(m.prac), fmtMins(m.tPrac))}${ln(2, 'Right answers', m.words, t.words)}<span class="ens-goal-go">Coach speaks ${icon('next')}</span></span></a>`;
   const p = bookOf(k), work = p && WORKS.find((x) => x.id === p.work);
   const story = p ? `<a class="ens-card ens-side" href="#/story/${p.id}"><span class="ens-pic" style="background-image:url('${storyCard(p.id)}')"></span><span class="ens-card-b"><small>A story from the classics</small><b>${esc(p.title)}</b><span class="ens-meta">${esc(work?.title || '')}${work?.author ? ` · ${esc(work.author)}` : ''}</span><span class="ens-btn">${icon('speaker')}<span>Listen</span></span></span></a>` : '';
   const words = Object.keys(HOUR).sort(), wd = words[hourIdx(words.length)];
@@ -108,14 +108,12 @@ const STOPS_BY_ID = () => _byId || (_byId = new Map(STRANDS.flatMap((s) => stops
 const wpic = (id) => plate(WORLDS.find((w) => w.id === id) || WORLDS[0], isDark(), true);
 function exploreTab() {
   const feedOff = !!S.h.parent.feedOff;
-  const games = CARDS.map((id) => id === 'inkwell' ? tile('#/inkwell', `art/inkwell/agency${isDark() ? '-night' : ''}-720.webp`, 'Inkwell Detective', 'Read like a detective', 'data-game="inkwell"')
-    : HUBS[id] ? tile(`#/play/${id}`, wpic(HUBS[id].world), HUBS[id].name, HUBS[id].modes.map((m) => GAMES[m].name).join(' · '), `data-game="${id}"`)
-    : id === 'ears' ? tile('#/ears', wpic('garden'), 'Story Ears', 'Listen, then answer', 'data-game="ears"')
-    : GAMES[id] ? tile(`#/play/${id}`, wpic(GAMES[id].world), GAMES[id].name, 'Game', `data-game="${id}"`) : '').join('') + tile('#/stage/podium', 'art/tool-stage-card.webp', 'The Podium', 'Speak against the rivals', 'data-game="podium"');
+  const games = EXPLORE_GAMES.map(([id, href, name, sub, world]) => tile(href, world ? wpic(world) : `art/inkwell/agency${isDark() ? '-night' : ''}-720.webp`, name, sub, `data-game="${id}"`)).join('')
+    + tile('#/stage/podium', 'art/tool-stage-card.webp', 'The Podium', 'Speak against the rivals', 'data-game="podium"');
   const lib = [['#/library', 'art/story/aesop-hare-tortoise-card.webp', 'Stories', 'told scene by scene'], ['#/library/books', 'art/story/alice-1-card.webp', 'Whole books', 'a chapter a night'],
     ['#/library/myths', wpic('forum'), 'Greek myths', 'and the words they gave us'], ['#/library/poems', wpic('lakeside'), 'Poems', 'to hear and to say'], ['#/library/authors', wpic('study'), 'Authors', 'deep dives'], ['#/library/speeches', wpic('playhouse'), 'Speeches', 'the art of them']]
     .map(([h, p, l, s]) => tile(h, p, l, s)).join('');
-  const tools = TOOLS.map((x) => tile(x.href, `art/tool-${x.id}-card.webp`, x.title, x.kick)).join('');
+  const tools = EXPLORE_TOOLS.map(([id, href, title, kick]) => tile(href, `art/tool-${id}-card.webp`, title, kick)).join('');
   return head('Explore') + `<div class="ens-stack"><div class="ens-list">${row('#/search', 'search', 'Look up any word')}${feedOff ? '' : row('#/feed', 'feed', 'My Feed', 'cards picked for you today')}</div>
     ${sec('Games', `<div class="ens-grid">${games}</div>`)}${sec('Library', `<div class="ens-grid">${lib}</div>`)}${sec('Tools', `<div class="ens-grid">${tools}</div>`)}</div>`;
 }

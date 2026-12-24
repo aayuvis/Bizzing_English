@@ -14,7 +14,7 @@
           (desktop and phone);
      T16  the Play tab shows the lineup's cards, no more;
    and the two hubs played both ways, by touch and by keys. */
-import { layout } from './_layout.mjs';
+import { layout, coinsOf } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
@@ -56,7 +56,7 @@ const phase = async (page, want, ms = 8000) => { try { await page.waitForFunctio
 const shot = async (page, name, el) => { const buf = el ? await (await page.$(el)).screenshot() : await page.screenshot(); if (SHOTS) (await import('node:fs')).writeFileSync(`${SHOTS}/${name}.png`, buf); return buf; };
 const rec = (page, id) => page.evaluate((g) => { const h = window.__bz.S.h; return JSON.parse(JSON.stringify(h.kids.find((k) => k.id === h.active).games[g] || {})); }, id);
 const wallet = (page) => page.evaluate(() => { try { const w = JSON.parse(localStorage.getItem('bizzing.wallet') || '{}'); const k = window.__bz.S.h.kids.find((x) => x.id === window.__bz.S.h.active); const me = w[k.name.toLowerCase()] || w.kids?.[k.name.toLowerCase()] || null; return me ? { bal: me.balance ?? me.bal ?? null, n: (me.ledger || me.log || []).length } : null; } catch { return null; } });
-const balance = (page) => page.evaluate(() => Number(document.querySelector('.bz-coins')?.textContent.replace(/[^\d]/g, '') || 0));
+const balance = (page) => coinsOf(page);
 
 /* ---------- T14: flat colour and pure white/black, measured on a screenshot of the stage ---------- */
 function flatness(buf) {

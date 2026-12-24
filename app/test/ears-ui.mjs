@@ -13,7 +13,7 @@
    pictures at least 96 px and two by two on a phone (T11); no control under the tab bar; the HUD mirrored
    and the pictures centred within 4 px (T15); no flat colour over 6% and no pure white or black over 2%
    of the stage (T14); no page error, no 4xx or 5xx (T9), no third-party request. */
-import { layout } from './_layout.mjs';
+import { layout, shellCheck, headCheck, coinsOf, LAYOUT } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
@@ -102,7 +102,7 @@ if (want(1)) for (const phone of [false, true]) for (const dark of [false, true]
   await makeKid(page, 'Mira');
   await go(page, '#/ears');
   ok(`${tag}: #/ears opens Story Ears`, (await page.textContent('h1', { timeout: 3000 }).catch(() => '')).includes('Story Ears'));
-  const f = await checkPageHead(page, { phone }); ok(`${tag}: the page head matches Bee`, f.length === 0, f.join('; '));
+  const f = await headCheck(page, { phone }); ok(`${tag}: the page head matches Bee`, f.length === 0, f.join('; '));
   ok(`${tag}: the level chip offers Auto and Levels 1–5`, (await page.$$('[data-act=se-level]')).length === 6);
   ok(`${tag}: the story tree is drawn`, !!(await page.$('.se-tree')));
   const lb = await page.evaluate(() => { const tb = document.querySelector('.bz-tabbar'), lim = tb && getComputedStyle(tb).display !== 'none' ? tb.getBoundingClientRect().top : innerHeight; return [Math.round(document.querySelector('[data-act=se-start]').getBoundingClientRect().bottom), Math.round(lim)]; });

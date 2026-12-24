@@ -88,6 +88,14 @@ html:has(.ens-focus) { overscroll-behavior-x: none; }   /* a sideways slide is n
 @media (min-width: 640px) { .ens-hero { grid-template-columns: 1fr 1.1fr; align-items: center; } .ens-hero .ens-pic { aspect-ratio: 4 / 3; height: 100%; } }
 .ens-pic { display: block; background: var(--e-btn) center / cover no-repeat; }
 
+/* the daily goal: Bee's three rings, the numbers beside them */
+.ens-goal { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: var(--e-r); background: var(--e-block); color: var(--e-ink); text-decoration: none; }
+.ens-goal .bz-rings { flex: none; }
+.ens-goal-b { display: grid; gap: 6px; min-width: 0; }
+.ens-goal-r { display: grid; grid-template-columns: 10px auto 1fr; align-items: baseline; column-gap: 8px; }
+.ens-goal-r i { width: 10px; height: 10px; border-radius: 50%; align-self: center; }
+.ens-goal-r b { font: 900 22px/1 var(--e-text); font-variant-numeric: tabular-nums; } .ens-goal-r small { font: 600 13.5px/1.2 var(--e-text); color: var(--e-mute); }
+.ens-goal-go { display: inline-flex; align-items: center; gap: 4px; font: 800 14px var(--e-text); color: var(--e-acc); } .ens-goal-go svg { width: 16px; height: 16px; }
 /* numbers lead */
 .ens-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .ens-stat { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 14px; border-radius: var(--e-r2); background: var(--e-block); color: var(--e-ink); text-decoration: none; }

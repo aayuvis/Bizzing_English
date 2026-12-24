@@ -6,7 +6,7 @@
    grown-ups' report name the top trap; no sideways scroll on a phone; no page errors, no 4xx, no third-party request.
 
    BZ_BUILD=<dir> tests a build elsewhere (as test/ui.mjs). */
-import { layout } from './_layout.mjs';
+import { layout, shellCheck, headCheck, coinsOf, LAYOUT } from './_layout.mjs';
 import { VERSION } from '../src/store.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -57,13 +57,19 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
   const { ctx, page } = await ctxFor({ phone, dark });
   await makeKid(page);
   await go(page, '#/home');
-  const sh = await checkShell(page, { phone });
+  const sh = await shellCheck(page, { phone });
   ok(`${tag}: checkShell [] on Home with the new ring card`, sh.length === 0, '\n   ' + sh.join('\n   '));
-  const ring = await ev(page, '[data-bz=ring]', (e) => ({ text: e.innerText.replace(/\s+/g, ' '), rings: e.querySelectorAll('svg.bz-rings circle').length, open: !!e.querySelector('a[data-coach-open][href="#/coach"]'),
-    foot: e.querySelector('.bz-ringfoot')?.getAttribute('href') || '', nested: !!e.querySelector('a a, button button, a button') }));
-  ok(`${tag}: the ring card shows App time, Practise time and Right answers, and Coach speaks (${ring.text})`, /App time[\s\S]*Practise time[\s\S]*Right answers/.test(ring.text) && /Coach speaks/.test(ring.text) && ring.rings >= 3 && ring.open, JSON.stringify(ring));
-  ok(`${tag}: the level strip along the foot stays its own link to the road`, /^#\/atlas/.test(ring.foot) && !ring.nested);
-  ok(`${tag}: the card never says time is learning`, !/learn/i.test(ring.text));
+  if (LAYOUT === 'original') {
+    const ring = await ev(page, '[data-bz=ring]', (e) => ({ text: e.innerText.replace(/\s+/g, ' '), rings: e.querySelectorAll('svg.bz-rings circle').length, open: !!e.querySelector('a[data-coach-open][href="#/coach"]'),
+      foot: e.querySelector('.bz-ringfoot')?.getAttribute('href') || '', nested: !!e.querySelector('a a, button button, a button') }));
+    ok(`${tag}: the ring card shows App time, Practise time and Right answers, and Coach speaks (${ring.text})`, /App time[\s\S]*Practise time[\s\S]*Right answers/.test(ring.text) && /Coach speaks/.test(ring.text) && ring.rings >= 3 && ring.open, JSON.stringify(ring));
+    ok(`${tag}: the level strip along the foot stays its own link to the road`, /^#\/atlas/.test(ring.foot) && !ring.nested);
+    ok(`${tag}: the card never says time is learning`, !/learn/i.test(ring.text));
+  } else {   /* the five-tab layout: Today's goal card carries the same three rings and words */
+    const g = await ev(page, '.ens-goal', (e) => ({ text: e.innerText.replace(/\s+/g, ' '), rings: e.querySelectorAll('svg.bz-rings circle').length, open: e.matches('a[data-coach-open][href="#/coach"]') }));
+    ok(`${tag}: Today's goal card shows App time, Practise time and Right answers, and Coach speaks (${g.text})`, /App time[\s\S]*Practise time[\s\S]*Right answers/.test(g.text) && /Coach speaks/.test(g.text) && g.rings >= 3 && g.open, JSON.stringify(g));
+    ok(`${tag}: the card never says time is learning`, !/learn/i.test(g.text));
+  }
   await shot(page, `home-${phone ? 'phone' : 'desk'}-${dark ? 'dark' : 'light'}`);
   /* a tap opens the Coach */
   await act(page, phone, '[data-coach-open]');
@@ -71,7 +77,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
   ok(`${tag}: a tap on the rings opens the Coach`, /#\/coach$/.test(page.url()), page.url());
   if (!/#\/coach$/.test(page.url())) await go(page, '#/coach');
   ok(`${tag}: with no misses, Quill says nothing is catching them yet`, /Nothing is catching you yet/.test(await txt(page, 'main')) && !!(await page.$('[data-coach=none] a[href="#/continue"]')) && !(await page.$('[data-coach=traps]')));
-  const ph = await checkPageHead(page, { phone });
+  const ph = await headCheck(page, { phone });
   ok(`${tag}: the Coach's page head matches Bee`, ph.length === 0, ph.join('; '));
   await plant(page);
   await page.waitForTimeout(200);
@@ -118,7 +124,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
     ok('the Coach’s rings open the last thirty days', /#\/coach\/days$/.test(page.url()) && (await page.$$('.cd-bar')).length === 30 && !!(await page.$('.cd-line')));
     await act(page, false, '[data-act=coach-metric][data-arg=words]'); await page.waitForTimeout(200);
     ok('the thirty days switch to Right answers', await ev(page, '[data-act=coach-metric][data-arg=words]', (e) => e.getAttribute('aria-pressed') === 'true') && /Right answers/.test(await txt(page, '[data-coach=days]')));
-    const dh = await checkPageHead(page, { phone }); ok('the thirty days page head matches Bee', dh.length === 0, dh.join('; '));
+    const dh = await headCheck(page, { phone }); ok('the thirty days page head matches Bee', dh.length === 0, dh.join('; '));
     await shot(page, 'coach-days-desk');
     /* practice seconds: inside a stop yes, on a menu no, hidden no */
     const prac = () => K(page, () => { const d = new Date(), k = window.__bz.S.h.kids[0], key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return k.days[key]?.prac || 0; });

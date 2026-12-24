@@ -14,7 +14,7 @@
    silence, constant noise, rhythmic noise and a six-second stop score 0 and earn 0; a speech-like voice passes
    and pays; a whole tournament: the finish card's coins equal the wallet's change (T6), the typed plans never in
    a backup and cleared at the end; nothing transmitted (no request leaves 127.0.0.1, no POST at all). */
-import { layout } from './_layout.mjs';
+import { layout, shellCheck, headCheck, coinsOf, LAYOUT } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
@@ -108,7 +108,7 @@ if (want(1)) {
     await makeKid(page, 'Mira');
     await go(page, '#/stage/contest');
     ok(`${tag}: #/stage/contest opens the Podium`, page.url().endsWith('#/stage/podium') && !!(await page.$('[data-stage=podium-lobby]')));
-    const f = await checkPageHead(page, { phone }); ok(`${tag}: the page head matches the family's`, f.length === 0, f.join('; '));
+    const f = await headCheck(page, { phone }); ok(`${tag}: the page head matches the family's`, f.length === 0, f.join('; '));
     ok(`${tag}: the Tools tab is lit on the Stage`, await page.evaluate(() => [...document.querySelectorAll('[aria-current="page"], .on, .active')].some((e) => /Tools/.test(e.textContent))));
     ok(`${tag}: the microphone is not opened by visiting the Podium`, (await tracks(page)).length === 0);
     await page.click('[data-act=pd-new]'); await page.waitForTimeout(300);
