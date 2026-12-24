@@ -1,0 +1,173 @@
+/* simple.css — the five-tab layout's look (views/simple.js), scoped to .ens. Bizzing Bee's "Bee Simple" and Bizzing
+   Path's "Performance": solid blocks on a quiet ground, no borders or shadows, the number the biggest thing in its block,
+   titles heavy and tight, ONE accent (English's teal) for the one next step, nothing under 13px. Light and dusk. */
+
+.ens {
+  --e-bg: #F2F3F5; --e-block: #FFFFFF; --e-soft: #E4F3EF; --e-ink: #14161A; --e-mute: #5B6470; --e-line: #E3E6EA;
+  --e-acc: #0E7C66; --e-acc-ink: #FFFFFF; --e-acc-2: #0A6553; --e-btn: #E9ECEF; --e-btn-ink: #14161A; --e-lock: #B7BDC6;
+  --e-r: 18px; --e-r2: 14px; --e-gap: 12px;
+  --e-text: 'Hanken Grotesk', system-ui, sans-serif;
+  font-family: var(--e-text); color: var(--e-ink); background: var(--e-bg); min-height: 100dvh;
+}
+.ens[data-ens-look="dusk"] {
+  --e-bg: #0E1013; --e-block: #181B20; --e-soft: #12302A; --e-ink: #F1F3F5; --e-mute: #9AA3AE; --e-line: #262A31;
+  --e-acc: #3DD6B5; --e-acc-ink: #06221C; --e-acc-2: #6BE3C9; --e-btn: #23272E; --e-btn-ink: #F1F3F5; --e-lock: #4A515B;
+}
+:root[data-font="easy"] .ens, html[data-text] .ens { font-family: var(--e-text); }
+html:has(.ens) body { background: var(--e-bg, #F2F3F5); }
+/* every screen inside the layout, and the sheets over it, take the same palette: the family tokens are pointed at it,
+   so a page drawn for the original wears the new look without a line of its own changing */
+html:has(.ens) { --bz-accent: #0E7C66; --bz-accent-ink: #fff; --bz-card: #fff; --bz-card-line: transparent; --bz-line: #E3E6EA; --bz-ink: #14161A;
+  --bz-muted: #5B6470; --bz-chip: #E9ECEF; --bz-hour: #E4F3EF; --bz-display: 'Hanken Grotesk', system-ui, sans-serif; --bg: #F2F3F5; }
+html[data-bz-dark]:has(.ens) { --bz-accent: #3DD6B5; --bz-accent-ink: #06221C; --bz-card: #181B20; --bz-line: #262A31; --bz-ink: #F1F3F5;
+  --bz-muted: #9AA3AE; --bz-chip: #23272E; --bz-hour: #12302A; --bg: #0E1013; }
+html:has(.ens) .card { border-color: transparent; box-shadow: none; border-radius: 18px; }
+html:has(.ens) .card.pin::after { display: none; }
+html:has(.ens) .btn { box-shadow: none; border-radius: 14px; font-weight: 800; }
+html:has(.ens) .btn.out { background: var(--bz-chip); border-color: transparent; }
+html:has(.ens) h2, html:has(.ens) h3 { font-weight: 900; letter-spacing: -0.01em; }
+html:has(.ens) .scene { display: none; }          /* the living backdrop belongs to the original layout */
+html:has(.ens-focus) { overscroll-behavior-x: none; }   /* a sideways slide is not the browser's Back inside a frame */
+
+/* ---------- the tabs: a bar on a phone, a rail from 900px ---------- */
+.ens-rail { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; background: var(--e-block); }
+.ens-brand { display: none; }
+.ens-tabs { display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.ens-tab { display: grid; justify-items: center; gap: 3px; min-height: 52px; padding: 6px 2px; border-radius: 12px; color: var(--e-mute); text-decoration: none; font: 600 13px/1 var(--e-text); }
+.ens-tab svg { width: 24px; height: 24px; }
+.ens-tab.on { color: var(--e-acc); font-weight: 800; }
+.ens-tab:focus-visible { outline: 3px solid var(--e-acc); outline-offset: -3px; }
+.ens-main { padding: 18px 16px calc(96px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; outline: none; }
+@media (min-width: 900px) {
+  .ens-rail { top: 0; right: auto; width: 228px; display: flex; flex-direction: column; gap: 18px; padding: 22px 14px; }
+  .ens-brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px; color: var(--e-ink); text-decoration: none; font: 500 19px/1 var(--e-text); }
+  .ens-brand img { width: 38px; height: 38px; object-fit: contain; } .ens-brand b { font-weight: 900; }
+  .ens-tabs { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 0; }
+  .ens-tab { grid-auto-flow: column; justify-content: start; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; font-size: 16px; }
+  .ens-tab svg { width: 20px; height: 20px; }
+  .ens-tab.on { background: var(--e-btn); color: var(--e-ink); }
+  .ens-tab.on svg { color: var(--e-acc); }
+  .ens-main { margin-left: 228px; padding: 30px 40px 48px; max-width: 900px; }
+}
+
+/* ---------- a tab's head ---------- */
+.ens-head { margin: 0 0 16px; }
+.ens-hello { margin: 0 0 4px; font: 600 15px/1.2 var(--e-text); color: var(--e-mute); }
+.ens-head-row { display: flex; align-items: center; gap: 10px; }
+.ens h1 { flex: 1 1 auto; margin: 0; font: 900 clamp(38px, 9vw, 52px)/0.98 var(--e-text); letter-spacing: -0.035em; color: var(--e-ink); }
+.ens-head-acts { display: flex; align-items: center; gap: 8px; }
+.ens-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--e-block); color: var(--e-ink); }
+.ens-ic svg { width: 22px; height: 22px; }
+.ens-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--e-block); color: var(--e-ink); text-decoration: none; font: 700 15px var(--e-text); }
+.ens-pill svg { width: 18px; height: 18px; }
+
+/* ---------- blocks ---------- */
+.ens-stack { display: grid; gap: var(--e-gap); }
+.ens-sec { display: grid; gap: 10px; margin-top: 10px; }
+.ens h2 { margin: 0; font: 900 24px/1.1 var(--e-text); letter-spacing: -0.02em; color: var(--e-ink); }
+.ens-sec > h2 { font-size: 26px; }
+.ens-kick { margin: 0; font: 700 13px/1.2 var(--e-text); color: var(--e-mute); }
+.ens-meta { margin: 0; font: 500 14.5px/1.35 var(--e-text); color: var(--e-mute); }
+.ens-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: var(--e-r2); background: var(--e-block); font: 600 15px var(--e-text); color: var(--e-mute); }
+.ens-note svg { width: 18px; height: 18px; flex: none; }
+
+/* the one accent button, and the quiet one */
+.ens-go, .ens-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 14px; font: 800 17px/1 var(--e-text); text-decoration: none; cursor: pointer; }
+.ens-go { background: var(--e-acc); color: var(--e-acc-ink); }
+.ens-go:hover { background: var(--e-acc-2); }
+.ens-btn { background: var(--e-btn); color: var(--e-btn-ink); font-weight: 700; }
+.ens-go svg, .ens-btn svg { width: 20px; height: 20px; }
+.ens-go:focus-visible, .ens-btn:focus-visible, .ens a:focus-visible, .ens button:focus-visible { outline: 3px solid var(--e-acc); outline-offset: 2px; }
+
+/* Today's hero: the one next step */
+.ens-hero { display: grid; gap: 14px; padding: 14px; border-radius: var(--e-r); background: var(--e-soft); }
+.ens-hero .ens-pic { aspect-ratio: 16 / 8; border-radius: var(--e-r2); }
+.ens-hero-b { display: grid; gap: 6px; }
+.ens-hero h2 { font-size: clamp(26px, 6vw, 32px); }
+.ens-hero .ens-go { margin-top: 8px; width: 100%; }
+@media (min-width: 640px) { .ens-hero { grid-template-columns: 1fr 1.1fr; align-items: center; } .ens-hero .ens-pic { aspect-ratio: 4 / 3; height: 100%; } }
+.ens-pic { display: block; background: var(--e-btn) center / cover no-repeat; }
+
+/* numbers lead */
+.ens-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ens-stat { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 14px; border-radius: var(--e-r2); background: var(--e-block); color: var(--e-ink); text-decoration: none; }
+.ens-stat b { font: 900 clamp(30px, 8vw, 40px)/1 var(--e-text); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ens-stat small { font: 600 13px/1.25 var(--e-text); color: var(--e-mute); }
+.ens-block { display: grid; gap: 14px; padding: 16px; border-radius: var(--e-r); background: var(--e-block); }
+.ens-block.ens-accent { background: var(--e-soft); }
+.ens-block > .ens-stat { padding: 0; background: none; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; }
+.ens-block > .ens-stat b { font-size: 56px; }
+.ens-block > .ens-stat small { font: 800 19px/1.2 var(--e-text); color: var(--e-ink); }
+
+/* cards: a picture and its words */
+.ens-card { display: grid; gap: 6px; padding: 16px; border-radius: var(--e-r); background: var(--e-block); color: var(--e-ink); text-decoration: none; }
+.ens-card small { font: 700 13px var(--e-text); color: var(--e-mute); }
+.ens-card b { font: 900 22px/1.15 var(--e-text); letter-spacing: -0.01em; }
+.ens-side { grid-template-columns: 116px 1fr; gap: 14px; padding: 10px; align-items: center; }
+.ens-side .ens-pic { height: 100%; min-height: 104px; border-radius: var(--e-r2); }
+.ens-card-b { display: grid; gap: 5px; align-content: center; } .ens-card-b .ens-btn { justify-self: start; min-height: 44px; padding: 0 16px; font-size: 15px; }
+.ens-word .ens-big-w { font-size: 34px; letter-spacing: -0.02em; } .ens-word span { font: 500 16px/1.45 var(--e-text); color: var(--e-ink); }
+
+/* rows */
+.ens-list { display: grid; gap: 8px; }
+.ens-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 16px; border: 0; border-radius: var(--e-r2); background: var(--e-block); color: var(--e-ink); text-decoration: none; font: 700 17px/1.2 var(--e-text); text-align: left; cursor: pointer; }
+.ens-row > svg:first-child { width: 20px; height: 20px; flex: none; color: var(--e-acc); }
+.ens-row > svg:last-child { width: 18px; height: 18px; flex: none; margin-left: auto; color: var(--e-mute); }
+.ens-row-t { display: grid; gap: 2px; min-width: 0; } .ens-row-t small { font: 500 14px/1.3 var(--e-text); color: var(--e-mute); }
+
+/* tiles: Explore's doors */
+.ens-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .ens-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .ens-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ens-tile { display: grid; grid-template-rows: auto 1fr; border-radius: var(--e-r2); overflow: hidden; background: var(--e-block); color: var(--e-ink); text-decoration: none; }
+.ens-tile .ens-pic { aspect-ratio: 16 / 10; }
+.ens-tile-t { display: grid; gap: 2px; align-content: start; padding: 10px 12px 12px; } .ens-tile-t b { font: 800 16px/1.2 var(--e-text); } .ens-tile-t small { font: 500 13.5px/1.3 var(--e-text); color: var(--e-mute); }
+
+/* ---------- Learn: chips, a banner, the road ---------- */
+.ens-chips { display: flex; flex-wrap: wrap; gap: 8px; }   /* all seven places in view: a row that scrolls hides four of them on a phone */
+.ens-chips::-webkit-scrollbar { display: none; }
+.ens-chip { display: inline-flex; flex: none; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--e-block); color: var(--e-ink); text-decoration: none; font: 700 15px var(--e-text); }
+.ens-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.ens-chip svg { width: 14px; height: 14px; color: var(--e-mute); }
+.ens-chip.on { background: var(--e-ink); color: var(--e-bg); }
+.ens-banner { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 150px; padding: 16px; border-radius: var(--e-r); background: #333 center / cover no-repeat; color: #fff; position: relative; overflow: hidden; }
+.ens-banner::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .62)); }
+.ens-banner > * { position: relative; }
+.ens-banner b { display: block; font: 900 34px/1 var(--e-text); letter-spacing: -0.02em; } .ens-banner small { font: 600 15px var(--e-text); opacity: .92; }
+.ens-count { font: 600 16px var(--e-text); } .ens-count b { display: inline; font: 900 34px/1 var(--e-text); }
+.ens-road { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ens-lv { border-radius: var(--e-r); background: var(--e-block); overflow: hidden; }
+.ens-lv-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: none; color: var(--e-ink); text-align: left; font: inherit; cursor: pointer; }
+.ens-lv-h > span:not(.ens-chev) { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; } .ens-lv-h b { font: 800 17px/1.2 var(--e-text); } .ens-lv-h small { font: 500 14px var(--e-text); color: var(--e-mute); }
+.ens-lv-n { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--e-btn); font: 900 17px var(--e-text); font-style: normal; }
+.ens-lv.done .ens-lv-n { background: var(--e-acc); color: var(--e-acc-ink); } .ens-lv-n svg { width: 18px; height: 18px; }
+.ens-lv.shut .ens-lv-n { color: var(--e-lock); }
+.ens-chev svg { width: 18px; height: 18px; color: var(--e-mute); transition: transform .15s; } .ens-lv.open .ens-chev svg { transform: rotate(90deg); }
+.ens-cells { list-style: none; margin: 0; padding: 0 10px 12px; display: grid; gap: 6px; }
+.ens-cell > a, .ens-cell > span { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 12px; border-radius: 12px; background: var(--e-bg); color: var(--e-ink); text-decoration: none; }
+.ens-cell.now > a { background: var(--e-soft); padding-right: 12px; }
+.ens-dot { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--e-line); font-style: normal; }
+.ens-cell.done .ens-dot { border-color: var(--e-acc); background: var(--e-acc); color: var(--e-acc-ink); } .ens-dot svg { width: 14px; height: 14px; }
+.ens-cell.now .ens-dot { border-color: var(--e-acc); }
+.ens-cell.shut .ens-dot { border: 0; color: var(--e-lock); } .ens-cell.shut .ens-cell-t { opacity: .6; }
+.ens-cell-t { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; } .ens-cell-t b { font: 700 16px/1.2 var(--e-text); } .ens-cell-t small { font: 500 13.5px/1.3 var(--e-text); color: var(--e-mute); }
+.ens-go-s { min-height: 44px; padding: 0 16px; font-size: 15px; flex: none; }
+.ens-me { position: absolute; left: -6px; top: -14px; width: 34px; height: 34px; object-fit: contain; pointer-events: none; }
+
+/* ---------- Me ---------- */
+.ens-me-card { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--e-r); background: var(--e-block); }
+.ens-av { width: 76px; height: 76px; object-fit: contain; cursor: pointer; flex: none; }
+.ens-me-card > div { flex: 1 1 auto; min-width: 0; }
+.ens-coins { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--e-btn); color: var(--e-ink); text-decoration: none; }
+.ens-coins svg { width: 18px; height: 18px; color: #C98A00; } .ens-coins b { font: 900 18px var(--e-text); }
+
+/* ---------- the focus frame: the screen, full, with ONE close ---------- */
+.ens-fbar { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 12px; background: var(--e-bg); }
+.ens-x { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--e-block); color: var(--e-ink); }
+.ens-x svg { width: 22px; height: 22px; }
+.ens-fback { font: 700 15px var(--e-text); color: var(--e-mute); }
+.ens-fmain { padding-top: 0; padding-bottom: 40px; outline: none; }
+.ens-focus .bz-ph .bz-back { display: none; }             /* the X is the way back: one way out */
+.ens-focus .bz-ph-row.bz-ph-deep { grid-template-columns: 1fr auto; }
+@media (max-width: 899px) { .ens-focus .bz-tabbar, .ens-focus .bz-hdr { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ens * { transition: none !important; } }

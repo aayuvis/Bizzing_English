@@ -9,6 +9,7 @@
      · the stage: mirrored and centred, no page scroll, no flat colour over 6% (T14, T15);
      · phone 390 × 844 (dark): every control on screen, above the tab bar, ≥ 40 px — the crack card too (T11);
      · no page errors and no 4xx/5xx response anywhere (T9). */
+import { layout } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ let fail = 0, n = 0; const ok = (m, c, x = '') => { n++; if (!c) { fail++; conso
 const BEE_AUDIO = 'https://raw.githubusercontent.com/aayuvis/Bizzing-Bee/main/spellbound-app/voice/w/';
 
 async function ctxFor({ phone = false, dark = false } = {}) {
-  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' }); await layout(ctx);
   const page = await ctx.newPage(); page.errs = [];
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });
   page.on('response', (res) => { if (res.status() >= 400) page.errs.push(`${res.status()} ${res.url()}`); });

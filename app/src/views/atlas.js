@@ -32,7 +32,7 @@ export function stars(k, st) {
   const n = st.kind === 'passage' ? 5 : 8, b = r.best || 0;
   return b >= n ? 3 : b >= n - 1 ? 2 : 1;
 }
-function lockSay(k, s) {
+export function lockSay(k, s) {
   if (!planOpen(S.h, s.id)) return 'Opens with the family plan';
   if (!strandOpen(k, s.id)) { const a = s.opens?.after; return a ? `Opens after ${strand(a[0]).title} level ${a[1]}` : 'Opens later'; }
   return '';

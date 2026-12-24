@@ -83,6 +83,29 @@ progress rings and the child's avatar where they are next; each strand opens ont
 with every stop a starred stepping stone. `ATLAS_PINS` in `views/atlas.js` are measured against the
 painting — repaint it, re-measure.
 
+## THE FIVE-TAB LAYOUT IS THE APP; THE ORIGINAL IS KEPT (owner, 24 Dec 2026) — READ FIRST
+
+Owner: "Look at bizzingpath and new bizzing bee and make overall ui change". Bizzing Bee's "Bee Simple" shape (Bee's own
+notes: its spellbound-app/CLAUDE.md, "THE FIVE-TAB LAYOUT IS THE APP" and "Bee Simple"), in English's words and teal:
+- **Five tabs** (`views/simple.js` `TABS5`): **Today** (`#/home`: the one next step, the daily goal as three numbers, a story,
+  the word of the hour) · **Learn** (`#/learn[/<strand>]`: the seven places as chips, the place's painting, its levels as a
+  road; the full Atlas map is one tap, `#/atlas`) · **Review** (`#/review`: stops to prove, recent slips, the mistakes deck,
+  word bank, Coach) · **Explore** (`#/explore`: search, My Feed, every game, every Library shelf, every tool) · **Me**
+  (`#/me`: the child, coins, numbers, My progress `#/progress`, Collections, Shop, Settings, Grown-ups). A bar on a phone,
+  a rail from 900px; ← → and a swipe turn them.
+- **Any other screen is drawn in the FOCUS frame** with ONE close (`[data-ens-close]`, back to the tab it left; Esc too) and
+  no family bar; a page head's own back pill is hidden there (one way out). Every screen and route is the original's own.
+- **The look** (`styles/simple.css`, scoped `.ens`): solid blocks, no borders or shadows, numbers the biggest thing in a
+  block, Hanken Grotesk 900 titles set tight, ONE accent button a screen (`.ens-go`, the next step), light and dusk. Inside
+  the layout the family tokens (`--bz-accent`, `--bz-card`, `--bz-display`, `--bg`…) are pointed at the same palette, so a
+  page drawn for the original wears the new look with no change of its own.
+- **The original is kept**: Grown-ups → "Original layout" (device only), `#/original` and `#/simple`; a build or a test can
+  choose with `window.BZ_LAYOUT` (as Bee's `SB_LAYOUT`). The family-shell suites run in the original (`test/_layout.mjs`;
+  `LAYOUT=simple` runs one in the new layout); **`test/simple-ui.mjs`** holds the five tabs: one close in a frame, at most
+  one accent button, no sideways scroll, no cut words, 44 px targets, no emoji, every link on every tab opens a real
+  screen, swipe / arrows / Esc, the sample, the switch both ways, no third-party request.
+- **The games' one look** (Bee, 24 Dec: one solid colour and one character a game, the kit's parts) is the next step here.
+
 ## Working style (the user's pace)
 
 Inherited from the family, and it holds here:

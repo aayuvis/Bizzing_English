@@ -19,6 +19,7 @@
      voice     narration still lights the words, and leaving the page stops every clip
 
    Run after `npm run build`: node test/story-panel.mjs [--shots=<dir>] [--measure] */
+import { layout } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
@@ -90,7 +91,7 @@ const open = async (p, hash, scene = 0) => {
 };
 const scene = (p) => p.evaluate(() => window.__bz.S.run?.i);
 
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: true, deviceScaleFactor: 1, colorScheme: process.env.PANEL_DARK ? 'dark' : 'light' });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: true, deviceScaleFactor: 1, colorScheme: process.env.PANEL_DARK ? 'dark' : 'light' }); await layout(ctx);
 const page = await ctx.newPage(); const errs = [];
 page.on('pageerror', (e) => errs.push(e.message));
 await page.addInitScript(() => {   // every narration clip, so the check can see each one stop

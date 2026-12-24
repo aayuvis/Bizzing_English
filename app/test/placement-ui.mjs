@@ -3,6 +3,7 @@
    and by TAP (phone); a wrong answer holds until "Got it"; the result is shown and lands in k.place; nothing is
    passed, paid or mastered. Skip still goes straight to the first stop; taking it again only moves forward.
    No page errors, no 4xx, no third-party request, no sideways scroll. Run after `npm run build`. */
+import { layout } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
@@ -20,7 +21,7 @@ let fail = 0, n = 0; const ok = (m, c, x = '') => { n++; if (!c) { fail++; conso
 const ALLOWED = (u) => u.startsWith(`http://127.0.0.1:${PORT}/`) || u.startsWith('data:') || u.startsWith('blob:');
 
 async function ctxFor({ phone = false, dark = false } = {}) {
-  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' }); await layout(ctx);
   const page = await ctx.newPage(); page.reqs = []; page.errs = [];
   page.on('request', (r) => page.reqs.push(r.url()));
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });

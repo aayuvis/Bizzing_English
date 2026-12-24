@@ -3,6 +3,7 @@
    family shell, never rebuilt here. */
 
 import '../styles/app.css';
+import '../styles/simple.css';
 import { shell, bindShell } from './integration/bizzing-shell.js';
 import { S, kid, render, onRender, save, go, applyDevice, isDark, setDevice, checkMedals } from './app.js';
 import { esc, icon, empty, link, mascot } from './ui.js';
@@ -48,6 +49,7 @@ import { isDemo } from './store.js';
 import { due } from './mastery.js';
 import { coachView, coachDaysView, COACH_ACTIONS, coachKey } from './views/coach.js';
 import { startPracticeClock, practising } from './practice-time.js';
+import { simpleOn, tabOf, tabView, simpleShell, SIMPLE_ACTIONS } from './views/simple.js';
 
 const DEMO = /[?&]demo\b/.test(location.search);
 if (DEMO) S.h = demoHousehold();
@@ -79,6 +81,11 @@ async function route() {
   if (r.name === 'myths' || r.name === 'author') { location.replace(`#/library/${r.parts.map(encodeURIComponent).join('/')}`); return; }   // the Library's deep dives (views/deep.js)
   if (r.name === 'continue') { if (!kid()) return go('#/welcome'); const nx = nextStep(S.h, kid()); location.replace(nx.href === '#/continue' ? '#/home' : nx.href); return; }
   if (!kid() && !/^(welcome|privacy|help)$/.test(r.name)) { location.replace('#/welcome'); return; }
+  /* the five-tab layout (views/simple.js): #/original and #/simple switch it on this device; in the original layout its
+     tab routes land on the original's own pages */
+  if (r.name === 'original' || r.name === 'simple') { setDevice({ layout: r.name }); location.replace('#/home'); return; }
+  if (!simpleOn() && ({ today: 1, learn: 1, review: 1, explore: 1 })[r.name]) { location.replace({ today: '#/home', learn: r.parts[1] ? `#/atlas/${r.parts[1]}` : '#/atlas', review: '#/practice', explore: '#/play' }[r.name]); return; }
+  if (simpleOn() && r.name === 'learn') S.ensStrand = r.parts[1] || S.ensStrand || null;
   S.route = r;
   const sk = r.name === 'stop' && stopById(r.parts[1]);
   if (sk && sk.kind === 'desk') { location.replace(`#/desk/${sk.id}`); return; }
@@ -119,6 +126,8 @@ async function route() {
 }
 
 /* ---------- render ---------- */
+/* the tab a route is in the five-tab layout: Settings opens over Me, the welcome's end over Today */
+const r5tab = () => (S.route.name === 'settings' ? 'me' : S.route.name === 'welcome' ? 'today' : tabOf(S.route));
 function screen() {
   const r = S.route, p = r.parts;
   if (!kid()) return r.name === 'welcome' && p[1] === 'you' ? onboardView() : r.name === 'privacy' ? privacyView() : r.name === 'help' ? helpView() : landingView();
@@ -143,7 +152,7 @@ function screen() {
     case 'place': return placeView();
     case 'tools': return TOOLS ? TOOLS.toolsView() : '';
     case 'ears': return EARS ? EARS.earsView() : '';
-    case 'me': return meView();
+    case 'me': case 'progress': return meView();
     case 'medals': return medalsView();
     case 'certificate': return certificateView(p.slice(1).join('/'));
     case 'collection': return collectionView(p[1] || 'avatars');
@@ -174,6 +183,12 @@ function doRender() {
   const sheetHTML = S.sheet?.kind === 'settings' ? settingsSheet() : S.sheet?.kind === 'kids' ? kidSheet() : S.sheet?.kind === 'coins' ? coinSheet() : S.sheet?.kind === 'medal' ? medalSheet(S.sheet.medals) : S.sheet?.kind === 'addkid' ? addKidSheet() : S.sheet?.kind === 'cert' ? certSheet(S.sheet.id) : S.sheet?.kind === 'avdeck' ? avDeckSheet() : S.sheet?.kind === 'avone' ? avOneSheet(S.sheet.id) : '';
   const demoBand = isDemo() ? `<div class="demo-band">A sample: Kavya, three weeks in. Nothing here is saved. <a href="./">Leave the sample</a></div>` : '';
   if (!k) { app.innerHTML = demoBand + `<main class="bz-content" id="main" tabindex="-1">${screen()}</main>${sheetHTML}`; return; }
+  if (simpleOn()) {
+    const tab = r5tab(), inRun5 = (S.run?.mode === 'game' && S.run.phase === 'play') || (S.run?.mode === 'stop' && ['turn', 'check'].includes(S.run.phase));
+    app.innerHTML = demoBand + simpleShell({ tab, content: tab ? tabView(tab) : screen(), inRun: inRun5 }) + wordCard() + sheetHTML;
+    if (S.sheet) requestAnimationFrame(() => (document.querySelector('.kidmenu [aria-current]') || document.querySelector('.sheet button, .sheet input, .kidmenu button'))?.focus());
+    return;
+  }
   const hive = S.fromHive ? `<a class="bz-chip fromhive" href="https://aayuvis.github.io/Bizzing_Schedule/">${icon('back')}<span>back to my day</span></a>` : '';
   const inRun = (S.run?.mode === 'game' && S.run.phase === 'play') || (S.run?.mode === 'stop' && ['turn', 'check'].includes(S.run.phase)) || (S.route.name === 'place' && S.place && S.place.phase !== 'done');
   app.innerHTML = demoBand + shell({
@@ -194,8 +209,8 @@ function doRender() {
 onRender(doRender);
 
 /* ---------- events ---------- */
-const ACTIONS = { ...HOME_ACTIONS, ...COACH_ACTIONS, ...DESK_ACTIONS, ...SPEAK_ACTIONS, ...STORY_ACTIONS, ...RUN_ACTIONS, ...READ_ACTIONS, ...STAGE_ACTIONS, ...PAGE_ACTIONS, ...OB_ACTIONS, ...PLACE_ACTIONS, 
-  'sheet-close': () => { S.sheet = S.certNext ? { kind: 'cert', id: S.certNext } : null; S.certNext = null; if (S.route.name === 'settings') return go('#/home'); render(); },
+const ACTIONS = { ...SIMPLE_ACTIONS, ...HOME_ACTIONS, ...COACH_ACTIONS, ...DESK_ACTIONS, ...SPEAK_ACTIONS, ...STORY_ACTIONS, ...RUN_ACTIONS, ...READ_ACTIONS, ...STAGE_ACTIONS, ...PAGE_ACTIONS, ...OB_ACTIONS, ...PLACE_ACTIONS, 
+  'sheet-close': () => { S.sheet = S.certNext ? { kind: 'cert', id: S.certNext } : null; S.certNext = null; if (S.route.name === 'settings') return go(simpleOn() ? '#/me' : '#/home'); render(); },
 };
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act]'); if (!t || t.closest('[data-bz-act]') && !t.dataset.act) return;

@@ -6,6 +6,7 @@
    grown-ups' report name the top trap; no sideways scroll on a phone; no page errors, no 4xx, no third-party request.
 
    BZ_BUILD=<dir> tests a build elsewhere (as test/ui.mjs). */
+import { layout } from './_layout.mjs';
 import { VERSION } from '../src/store.js';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -25,7 +26,7 @@ const BEE_AUDIO = 'https://raw.githubusercontent.com/aayuvis/Bizzing-Bee/main/sp
 const ALLOWED = (u) => u.startsWith(`http://127.0.0.1:${PORT}/`) || u.startsWith('data:') || u.startsWith('blob:') || u.startsWith(BEE_AUDIO);
 
 async function ctxFor({ phone = false, dark = false } = {}) {
-  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' }); await layout(ctx);
   const page = await ctx.newPage(); page.reqs = []; page.errs = []; page.setDefaultTimeout(5000);
   page.on('request', (r) => page.reqs.push(r.url()));
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });

@@ -13,6 +13,7 @@
    board, light and night; and no timer anywhere in a case. Tester mode is on, so the unsigned cases show.
 
    Run after a build:  npx vite build --outDir <dir> && BZ_BUILD=<dir> node test/inkwell-ui.mjs   (SHOTS=<dir> saves screenshots) */
+import { layout } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, readFileSync } from 'node:fs';
@@ -39,7 +40,7 @@ const P0 = D.prepare(C0), SOL = D.solution(C0);
 const spanAt = (id) => { const sp = P0.spans.get(id), T = D.tokens(C0, sp.doc).filter((t) => t.span === id); return { doc: sp.doc, from: T[0].i, to: T[T.length - 1].i }; };
 
 async function ctxFor({ phone = false, dark = false } = {}) {
-  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' }); await layout(ctx);
   const page = await ctx.newPage(); LASTPAGE = page; page.reqs = []; page.errs = [];
   page.on('request', (r) => page.reqs.push(r.url()));
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });

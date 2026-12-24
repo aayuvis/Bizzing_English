@@ -14,6 +14,7 @@
    silence, constant noise, rhythmic noise and a six-second stop score 0 and earn 0; a speech-like voice passes
    and pays; a whole tournament: the finish card's coins equal the wallet's change (T6), the typed plans never in
    a backup and cleared at the end; nothing transmitted (no request leaves 127.0.0.1, no POST at all). */
+import { layout } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
@@ -42,7 +43,7 @@ async function launch(wav = null) {
   const b = await chromium.launch({ executablePath: EXE, args }); browsers.push(b); return b;
 }
 async function ctxFor(browser, { phone = false, dark = false } = {}) {
-  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light', permissions: ['microphone'] });
+  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light', permissions: ['microphone'] }); await layout(ctx);
   const page = await ctx.newPage(); page.reqs = []; page.posts = []; page.errs = [];
   page.on('request', (r) => { page.reqs.push(r.url()); if (r.method() !== 'GET') page.posts.push(`${r.method()} ${r.url()}`); });
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });

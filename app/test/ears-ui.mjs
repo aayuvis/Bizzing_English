@@ -13,6 +13,7 @@
    pictures at least 96 px and two by two on a phone (T11); no control under the tab bar; the HUD mirrored
    and the pictures centred within 4 px (T15); no flat colour over 6% and no pure white or black over 2%
    of the stage (T14); no page error, no 4xx or 5xx (T9), no third-party request. */
+import { layout } from './_layout.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, symlinkSync, rmSync, writeFileSync } from 'node:fs';
@@ -43,7 +44,7 @@ const WAV = wav();
 const ONLY = process.env.BZ_ONLY ? process.env.BZ_ONLY.split(',').map(Number) : null, want = (k) => !ONLY || ONLY.includes(k);   // BZ_ONLY=3,4 runs those sections
 
 async function ctxFor({ phone = false, dark = false, realVoice = false } = {}) {
-  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+  const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' }); await layout(ctx);
   const page = await ctx.newPage(); page.reqs = []; page.errs = []; page.voice = [];
   page.on('request', (r) => page.reqs.push(r.url()));
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });
