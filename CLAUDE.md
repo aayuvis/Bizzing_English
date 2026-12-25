@@ -251,6 +251,10 @@ node tools/texts/levels.mjs       # passages.json: the passages, Flesch–Kincai
 BEE_REPO=../Bizzing-Bee node tools/import-bee.mjs   # the lexicon and manifest from a pinned Bee commit, descended from 28948f81c
                                                    # (Bee's working branch is claude/amazing-knuth-4aemgz; its main is older and is refused)
 ```
+Bee keeps TWO lists: the long one (`words-full`, generated) and the SERVED one (`words-data*`, `words-extra`, `words-patch`), whose
+cards are rewritten for children and read. The served card wins (25 Dec: 7,100 meanings improved, "begin" no longer Menachem Begin), and
+every word in Bee's `tools/word-review/borrowed.tsv` comes in. **To see whether Bee has new words, diff all of these**, not
+`words-full` alone: on 24 Dec a check that watched only that file missed 2,931 of them.
 
 ## Ship
 

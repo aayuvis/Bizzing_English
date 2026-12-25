@@ -23,8 +23,12 @@ import { kidSafe, BLOCK } from '../app/src/safe.js';
 const HERE = dirname(new URL(import.meta.url).pathname);
 const ROOT = resolve(HERE, '..');
 const REPO = resolve(ROOT, process.env.BEE_REPO || '../Bizzing-Bee');
-const COMMIT = process.env.BEE_COMMIT || '11c1d59fb3afb6c48736f4c18ab4fa153c9d4af9';   // Bee's working line, claude/amazing-knuth-4aemgz (Bee's main is older)
-const FILES = ['spellbound-app/words-full.js', 'spellbound-app/words-lore.js'];
+const COMMIT = process.env.BEE_COMMIT || 'c9790ef7f47ee7435c6fda8ac4edc7ce3172e426';   // Bee's working line, claude/amazing-knuth-4aemgz (Bee's main is older)
+/* Bee keeps two lists. The long one (words-full, 130k) is generated; the SERVED one (words-data*, 55k, what a child meets in
+   Bee) has every card rewritten for children and read. Where a word is in both, the served card wins (owner, 25 Dec 2026:
+   "Bee words are in"). borrowed.tsv names the harder words Bee added on 24 Dec: English takes every one. */
+const SERVED = ['words-data.js', 'words-data-2.js', 'words-extra.js', 'words-patch.js'].map((f) => 'spellbound-app/' + f), ADDED = 'spellbound-app/tools/word-review/borrowed.tsv';
+const FILES = ['spellbound-app/words-full.js', 'spellbound-app/words-lore.js', ...SERVED, ADDED];
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const show = (f) => execFileSync('git', ['-C', REPO, 'show', `${COMMIT}:${f}`], { maxBuffer: 1 << 30 });
@@ -38,8 +42,14 @@ if (!after) { console.error(`bee import: ${fullCommit.slice(0, 9)} does not desc
 const src = {}, hashes = {};
 for (const f of FILES) { const b = show(f); hashes[f] = sha(b); src[f] = b.toString(); }
 const win = {}; vm.runInNewContext(src[FILES[0]] + '\n' + src[FILES[1]], { window: win });
-const FULL = JSON.parse(win.SB_FULL), LORE = win.SB_LORE || {};
-const byW = new Map(FULL.map((r) => [r.w, r]));
+const LORE = win.SB_LORE || {}, sv = {}; sv.window = sv; vm.createContext(sv);
+for (const f of SERVED) vm.runInContext(src[f], sv);
+if (typeof sv.SB_WORDS_PATCH === 'function') sv.SB_WORDS_PATCH();   // Bee's own last corrections, as its app applies them
+const LONG = JSON.parse(win.SB_FULL), byW = new Map(LONG.map((r) => [r.w, r])), served = sv.SB_DATA.nsf;
+for (const r of served) if (r?.w && r.d) byW.set(r.w, { ...byW.get(r.w), ...r });
+const FULL = [...byW.values()], servedW = new Set(served.map((r) => r.w));
+const added = src[ADDED].split('\n').filter((l) => l && l[0] !== '#').map((l) => l.split('\t')[0]);
+if (served.length < 50000 || added.length < 2000) { console.error(`bee import: only ${served.length} served words and ${added.length} added — Bee's files have moved`); process.exit(1); }
 
 /* ---------- what English needs ---------- */
 const want = new Set();
@@ -62,9 +72,15 @@ const simple = (r) => plain(r) && r.d.length <= 80 && r.y <= 2 && r.w.length <= 
 const defPool = FULL.filter(simple).map((r) => r.w);
 const ORIGINS = ['French', 'Latin', 'Greek', 'Hindi', 'Arabic', 'Spanish', 'Italian', 'German', 'Dutch', 'Old Norse', 'Japanese', 'Persian', 'Sanskrit', 'Tamil', 'Malay', 'Portuguese', 'Chinese', 'Urdu', 'Turkish', 'Russian', 'Gujarati', 'Bengali', 'Marathi', 'Telugu', 'Malayalam', 'Kannada'];
 // borrowed words a child might know: everyday difficulty, or any word from an Indian language (the diaspora hook)
-const originPool = FULL.filter((r) => ok(r.w) && plain(r) && ORIGINS.includes(r.o) && !r.d.toLowerCase().includes(r.o.toLowerCase()) && r.o !== 'Latin' && r.o !== 'French' && (r.y <= 2 || (/^(Hindi|Urdu|Sanskrit|Tamil|Gujarati|Bengali|Marathi|Telugu|Malayalam|Kannada)$/.test(r.o) && r.y <= 6)))
-  .concat(FULL.filter((r) => ok(r.w) && plain(r) && (r.o === 'Latin' || r.o === 'French') && r.y <= 1)).map((r) => r.w);
+const originsOf = (L) => L.filter((r) => ok(r.w) && plain(r) && ORIGINS.includes(r.o) && !r.d.toLowerCase().includes(r.o.toLowerCase()) && r.o !== 'Latin' && r.o !== 'French' && (r.y <= 2 || (/^(Hindi|Urdu|Sanskrit|Tamil|Gujarati|Bengali|Marathi|Telugu|Malayalam|Kannada)$/.test(r.o) && r.y <= 6)))
+  .concat(L.filter((r) => ok(r.w) && plain(r) && (r.o === 'Latin' || r.o === 'French') && r.y <= 1)).map((r) => r.w);
+const originPool = originsOf(FULL);
+// a word whose new card no longer suits a quiz ("abroad", "insurance") leaves the pool, never the Dictionary
+for (const w of [...LONG.filter(simple).map((r) => r.w), ...originsOf(LONG)]) want.add(w);
 for (const w of [...defPool, ...originPool]) want.add(w);
+
+// 2b. the harder words Bee added (24 Dec 2026): the decks, the Dictionary and Root Forge read them from the lexicon
+for (const w of added) { const x = byW.get(w); if (x && servedW.has(w) && ok(w) && kidSafe(w, x.d) && !BLOCK.test(w)) want.add(w); }
 
 // 3. the word parts (written by the content author; every word must be Bee's)
 const wpPath = resolve(ROOT, 'app/src/data/wordparts.js');
@@ -109,7 +125,7 @@ if (existsSync(libPath)) { const { PASSAGES } = await import(libPath); for (cons
 const hourBody = JSON.stringify(hour);
 writeFileSync(resolve(ROOT, 'app/src/data/hour-words.json'), hourBody + '\n');
 
-const manifest = { bee: 'aayuvis/Bizzing-Bee', commit: fullCommit, after28948f81c: after, read: hashes, counts: { beeWords: FULL.length, lexicon: Object.keys(words).length, defPool: out.pools.def.length, originPool: out.pools.origin.length, rimes: Object.keys(rimes).length, passages: passages.length },
+const manifest = { bee: 'aayuvis/Bizzing-Bee', commit: fullCommit, after28948f81c: after, read: hashes, counts: { beeWords: FULL.length, served: servedW.size, added: added.filter((w) => words[w]).length, rewritten: Object.keys(words).filter((w) => servedW.has(w)).length, lexicon: Object.keys(words).length, defPool: out.pools.def.length, originPool: out.pools.origin.length, rimes: Object.keys(rimes).length, passages: passages.length },
   wrote: { 'app/public/data/bee-words.json': sha(body), 'app/src/data/hour-words.json': sha(hourBody + '\n') }, at: new Date().toISOString().slice(0, 10) };
 writeFileSync(resolve(ROOT, 'app/src/data/bee-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 console.log(`bee import: ${Object.keys(words).length} words (${(body.length / 1024 / 1024).toFixed(2)} MB) from ${fullCommit.slice(0, 9)}`, manifest.counts);

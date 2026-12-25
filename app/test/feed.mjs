@@ -418,7 +418,9 @@ const pd = one((c) => c.src.startsWith('podium:')), du = one((c) => c.src.starts
 const notInLine = Object.keys(LEX.words).find((w) => /^[a-z]{5,}$/.test(w) && !cx.body.toLowerCase().includes(w));
 ok('broken: a word in context whose option is not in the line is caught', resolve({ ...cx, play: { ...cx.play, opts: [...cx.play.opts.slice(0, 3), notInLine] } }) !== '');
 ok('broken: a word in context with another word’s meaning is caught', resolve({ ...cx, play: { ...cx.play, q: ctxQ({ d: LEX.words[cx.play.opts[1]][0] }) } }) !== '');
-ok('broken: a dark line from a held text is caught', resolve({ ...cxw, body: cxw.body.replace(/\.$/, ', and they killed him.') }) !== '');
+const planted = cxw.body.replace(/[^A-Za-z]*$/, ', and they killed him.');   // whatever mark the card's line ends on
+if (process.env.VERBOSE) console.log('planted on:', JSON.stringify(cxw.body.slice(-60)));
+ok('broken: a dark line from a held text is caught', resolve({ ...cxw, body: planted }) !== '');
 ok('broken: an etymology with a date in it, or not Bee’s, is caught', resolve({ ...et, body: et.body + ' (first used in 1590)' }) !== '');
 ok('broken: a register rival that means the same is caught', (() => { const i = WP.REGISTER.findIndex((y) => y.informal === 'start'), j = WP.REGISTER.findIndex((y) => y.informal === 'begin'), r = regCut(i, 'formal');
   return resolve({ ...rg, src: `register:${i}#formal`, play: { q: r.q, opts: [r.right, WP.REGISTER[j].formal, ...r.wrong.slice(0, 2)], after: '' } }) !== ''; })());
