@@ -212,6 +212,9 @@ for (const dark of [true, false]) {
   ok(`${tag}: forged by tap — "${t.word}" glows`, await page.evaluate((w) => document.querySelector('.fg-bar-hot')?.textContent.trim() === w, t.word));
   await shot(page, `forge-glow-${dark ? 'dark' : 'light'}-phone`);
   await page.waitForTimeout(450); ok(`${tag}: the meaning stands in view on the stage`, await defInView(page));
+  { const g2 = await G(page), t2 = nextTarget(g2);   // and the second word's, when there is a list of forged words to make room for
+    if (t2) { await page.waitForFunction(() => !window.__bz.S.run.g.anvil.length && !window.__bz.S.run.g.state, null, { timeout: 5000 }); for (const i of t2.idx) await page.tap(`.fg-part[data-arg="${i}"]`); await page.tap('[data-act=fg-strike]'); await page.waitForTimeout(700); }
+    ok(`${tag}: the second word's meaning stands in view too ("${t2?.word}")`, !!t2 && await defInView(page)); }
   { const bad = await phoneFit(page); ok(`${tag} T11 the glow fits`, !bad.length, bad.slice(0, 4).join('; ')); }
   await settle(page);
   const non = await page.evaluate(() => { const F = window.__bz.S.run.g.tray; for (let a = 0; a < F.length; a++) for (let b = 0; b < F.length; b++) if (a !== b && F[a].kind === 'suffix' && F[b].kind !== 'suffix') return [a, b]; return [0, 1]; });
