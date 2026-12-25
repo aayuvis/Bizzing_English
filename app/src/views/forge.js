@@ -1,5 +1,5 @@
 /* views/forge.js — ROOT FORGE on the stage (handover C §4.3, §1.3–§1.8): a tray of parts, each with its
-   meaning; an anvil of two or three slots; drag a part onto the anvil (or tap it, or press its number — or
+   meaning; a plain block with two or three places (the owner, 25 Dec: no anvil); drag a part into it (or tap it, or press its number — or
    ← → and Enter), lift one off (tap it, or Backspace), and STRIKE (the button, Space or S). A real word —
    one in Bee's list, kid-safe, made of its parts — glows, shows its meaning and goes into the child's FORGE
    BOOK; a non-word cracks, holds, and says what each piece means. The round shows "k of N found" (N is
@@ -95,17 +95,11 @@ export function senseOf(p, word) {
 }
 const partTile = (p, i, g, book) => {
   const on = g.anvil.includes(i), key = g.key === p.id, st = stamped(book, p.id);
-  return `<button class="fg-part fg-${p.kind}${on ? ' used' : ''}${g.cursor === i && !on ? ' cursor' : ''}${key ? ' key' : ''}" data-act="fg-place" data-arg="${i}" data-part="${esc(p.id)}" ${on || g.state && !g.state.ok ? 'disabled' : ''} aria-label="${esc(label(p))}: ${esc(senseOf(p))}${on ? ' (on the anvil)' : ''}">
+  return `<button class="fg-part fg-${p.kind}${on ? ' used' : ''}${g.cursor === i && !on ? ' cursor' : ''}${key ? ' key' : ''}" data-act="fg-place" data-arg="${i}" data-part="${esc(p.id)}" ${on || g.state && !g.state.ok ? 'disabled' : ''} aria-label="${esc(label(p))}: ${esc(senseOf(p))}${on ? ' (in the word)' : ''}">
     <kbd>${i + 1}</kbd><b>${esc(label(p))}</b><small>${esc(p.kind === 'base' ? 'word' : p.mean)}</small>${st ? `<i class="fg-stamp" title="stamped in your Forge Book">${icon('star')}</i>` : ''}${key ? '<i class="fg-keytag">family</i>' : ''}</button>`;
 };
-const ingot = (p, j, g, word) => `<button class="fg-ingot fg-${p.kind}" data-act="fg-lift" data-arg="${j}" ${g.state ? 'disabled' : ''} aria-label="lift ${esc(label(p))} off the anvil"><b>${esc(label(p))}</b><small>${esc(word ? senseOf(p, word) : p.kind === 'base' ? 'word' : p.mean)}</small></button>`;
+const ingot = (p, j, g, word) => `<button class="fg-ingot fg-${p.kind}" data-act="fg-lift" data-arg="${j}" ${g.state ? 'disabled' : ''} aria-label="lift ${esc(label(p))} out of the word"><b>${esc(label(p))}</b><small>${esc(word ? senseOf(p, word) : p.kind === 'base' ? 'word' : p.mean)}</small></button>`;
 
-const ANVIL = `<svg class="fg-iron" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><defs>
-  <linearGradient id="fgI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a9099"/><stop offset=".12" stop-color="#5d636c"/><stop offset=".55" stop-color="#3a3e45"/><stop offset="1" stop-color="#1e2126"/></linearGradient>
-  <linearGradient id="fgH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a3c" stop-opacity="0"/><stop offset=".5" stop-color="#ff9a3c" stop-opacity=".38"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></linearGradient></defs>
-  <path d="M0 22 C40 20 80 12 112 4 L112 0 L600 0 L600 104 L566 108 C520 114 486 122 470 140 L462 164 L512 178 L522 200 L138 200 L148 178 L198 164 L190 140 C176 122 150 112 120 106 C80 86 40 54 0 22 Z" fill="url(#fgI)"/>
-  <path d="M6 22 C44 19 82 11 112 3 H596" fill="none" stroke="#c3c8cf" stroke-opacity=".55" stroke-width="3"/>
-  <path d="M190 150 H470 L462 164 H198 Z" fill="url(#fgH)"/><rect x="138" y="190" width="384" height="10" fill="url(#fgH)"/></svg>`;
 /* the sum, as the glow and the book show it: un (not) + happy (a whole word) = unhappy */
 const sumOf = (ids, word) => ids.map((id) => F.part(id)).map((p) => `<span class="fg-term fg-${p.kind}"><b>${esc(label(p))}</b><small>${esc(senseOf(p, word))}</small></span>`).join('<i class="fg-plus">+</i>');
 
@@ -117,13 +111,13 @@ function plaque(st) {
     ${def ? `<p class="fg-def">${def}</p>` : ''}${st.rule ? `<p class="fg-rule">${esc(RULES[st.rule])}</p>` : ''}
     <p class="fg-tags">${st.newInBook ? `<span class="fg-new">${icon('book')}New in your Forge Book</span>` : '<span class="fg-had">Already in your Forge Book</span>'}${st.first ? '' : '<span class="fg-had">rearranged after a crack — kept, no coin</span>'}${st.family ? '<span class="fg-new">a family word</span>' : ''}</p></div>`;
 }
-/* the crack, held on the anvil: each piece and what it means, and why they do not fit */
+/* the crack, held in the block: each piece and what it means, and why they do not fit */
 function crackCard(g) {
   const st = g.state, pieces = st.ids.map((id) => F.part(id));
   const each = `<ul class="fg-why">${pieces.map((p) => `<li><b class="fg-${p.kind}">${esc(label(p))}</b> <span>${esc(KIND[p.kind])}: ${esc(senseOf(p))}${p.makes ? ` — makes ${p.makes === 'adjective' ? 'an adjective' : p.makes === 'adverb' ? 'an adverb' : 'a noun'}` : ''}</span></li>`).join('')}</ul>`;
   const why = `${each}<p>“${esc(st.text)}” is not a word in Bee’s list${st.friend ? '' : ' — so it cracks'}. ${esc(st.why || '')}${st.again ? ' You tried that one already — it does not count twice.' : ''}</p>`;
   const title = st.friend ? `“${st.friend}” is a word, but not made of these pieces` : st.again ? 'Cracked again' : 'Cracked — no such word';
-  return missCard({ type: 'note', why: st.friend ? `${each}<p>The pieces do not carry their meaning in “${esc(st.friend)}”, so the forge cannot count it. No crack, no coin.</p>` : why }, null, { title, whyHtml: true, go: 'Clear the anvil' });
+  return missCard({ type: 'note', why: st.friend ? `${each}<p>The pieces do not carry their meaning in “${esc(st.friend)}”, so the forge cannot count it. No crack, no coin.</p>` : why }, null, { title, whyHtml: true, go: 'Clear the pieces' });
 }
 
 /* ---------- the room: the stage fills what the page leaves it ----------
@@ -157,14 +151,14 @@ export function forgeTitle(r, challenge = '') {
   return `<div class="game">${onStage({ id: 'title-root', world: gm.world, dark: isDark(), mods: 'stg-title-card fg-stage',
     left: { v: bookSize(book), l: 'in your book' }, right: { v: stars, l: `star${stars === 1 ? '' : 's'}` }, title: gm.name, chip: levelTag(L, rankOf(book).name),
     main: `<div class="stg-howto lk-title fg-howto" data-play>${hero('root')}${demo}<p class="stg-lead">${esc(gm.how)}</p>${levelChip('root', { stars: true })}
-      <p class="gb-level">${esc(gm.levels[L].charAt(0).toUpperCase() + gm.levels[L].slice(1))} — ${cfg.tray} parts, an anvil of ${cfg.slots}.</p>
+      <p class="gb-level">${esc(gm.levels[L].charAt(0).toUpperCase() + gm.levels[L].slice(1))} — ${cfg.tray} parts, room for ${cfg.slots}.</p>
       ${rankBar(book)}
       <div class="fg-load${ready ? ' done' : ''}" data-forge-load><span>${ready ? 'The forge is hot.' : LOAD.state === 'error' ? 'Bee’s word list did not load.' : `Lighting the forge — Bee’s words ${LOAD.pct}%`}</span><span class="fg-bar"><i style="width:${ready ? 100 : LOAD.pct}%"></i></span></div>
       <p class="note lk-keys">Keys: ${esc(gm.keys)}</p>${r.err ? `<p class="note" role="alert">${esc(r.err)}</p>` : ''}</div>`,
     controls: `${btn('Forge Book', 'forge-book', { ic: 'book', cls: 'out stg-pair' })}${btn('Play', 'game-start', { ic: 'play', cls: 'stg-go' })}${challenge}`, fit: true })}</div>`;
 }
 
-/* the play: the anvil, the plaque of the last word forged, the tray, and Lift · Strike · Done */
+/* the play: the block, the plaque of the last word forged, the tray, and Lift · Strike · Done */
 export function forgePlay(g, r, { roundName = '', runScore = 0 } = {}) {
   const gm = GAMES.root, book = bookOf(), st = g.state, held = st && !st.ok, done = forgeGoalMet(g);
   const found = g.found.length, N = g.targets.length;
@@ -173,10 +167,9 @@ export function forgePlay(g, r, { roundName = '', runScore = 0 } = {}) {
   const pips = `<div class="gb-pips fg-goal" role="img" aria-label="${goalN} of ${g.goal} to the goal">${Array.from({ length: g.goal }, (_, i) => `<i class="pip${i < goalN ? ' ok' : i === goalN ? ' cur' : ''}"></i>`).join('')}<span>${g.key ? `${esc(label(keyP))} family ${Math.min(goalN, g.goal)} of ${g.goal}` : `goal ${Math.min(goalN, g.goal)} of ${g.goal}`}</span></div>`;
   const slots = Array.from({ length: g.slots }, (_, j) => { const i = g.anvil[j];
     return `<div class="fg-slot${i != null ? ' full' : ''}" data-slot="${j}">${i != null ? ingot(g.tray[i], j, g, st?.ok ? st.word : null) : `<span class="fg-socket">${j + 1}</span>`}</div>`; }).join('');
-  const prompt = g.key ? `Forge a family: three words with ${esc(label(keyP))} (${esc(senseOf(keyP))}).` : held ? 'The anvil holds the cracked pieces.' : g.anvil.length >= 2 ? 'Strike — or add a piece.' : 'Drag or tap two parts onto the anvil.';
+  const prompt = g.key ? `Forge a family: three words with ${esc(label(keyP))} (${esc(senseOf(keyP))}).` : held ? 'Those pieces do not make a word.' : g.anvil.length >= 2 ? 'Strike — or add a piece.' : 'Drag or tap two parts into the block.';
   const anvil = `<div class="fg-forge${st?.ok && !st.again ? ' glow' : ''}${held ? ' crack' : ''}" data-anvil>
-      <div class="fg-fire" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="fg-anvil" role="group" aria-label="the anvil, ${g.slots} slots">${st?.ok && !st.again ? `<div class="fg-bar-hot"><b>${esc(st.word)}</b></div>` : `<div class="fg-slots">${slots}</div>`}${ANVIL}</div>
+      <div class="fg-anvil" role="group" aria-label="your word, ${g.slots} places">${st?.ok && !st.again ? `<div class="fg-bar-hot"><b>${esc(st.word)}</b></div>` : `<div class="fg-slots">${slots}</div>`}</div>
       ${held ? '<svg class="fg-crackline" viewBox="0 0 100 40" aria-hidden="true"><path d="M50 0 L46 12 L54 18 L47 28 L52 40"/></svg>' : ''}
       ${st?.ok && !st.again ? '<div class="fg-sparks" aria-hidden="true">' + Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;--d:${50 + (i * 37) % 40}px"></i>`).join('') + '</div>' : ''}</div>`;
   const rack = g.found.length ? `<div class="fg-rack" aria-label="words forged this round">${g.found.map((x) => `<span class="fg-chip${x.first ? '' : ' assisted'}${g.key && x.ids.includes(g.key) ? ' fam' : ''}">${esc(x.word)}</span>`).join('')}</div>` : '';
@@ -235,7 +228,7 @@ export function forgeActions(act) {
   };
 }
 
-/* ---------- drag: a part onto the anvil (a mouse, a finger or a pen); a press without a move is a tap ---------- */
+/* ---------- drag: a part into the block (a mouse, a finger or a pen); a press without a move is a tap ---------- */
 let drag = null, dragDone = false, dragAct = null;
 export const setDragAct = (f) => { dragAct = f; };
 if (typeof document !== 'undefined') {

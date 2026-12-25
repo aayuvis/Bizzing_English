@@ -161,7 +161,8 @@ const lit = async (page) => { try { await page.waitForSelector('.fg-load.done', 
   const non = await page.evaluate(() => { const g = window.__bz.S.run.g, F = g.tray; for (let a = 0; a < F.length; a++) for (let b = 0; b < F.length; b++) if (a !== b && F[a].kind === 'suffix' && F[b].kind !== 'suffix') return [a, b]; return [0, 1]; });
   for (const i of non) await page.click(`.fg-part[data-arg="${i}"]`);
   await page.click('[data-act=fg-strike]'); await page.waitForTimeout(250);
-  ok('a made-up word cracks: the anvil holds the cracked pieces and the miss card', await page.evaluate(() => !!document.querySelector('.fg-forge.crack') && !!document.querySelector('.fg-crackline') && !!document.querySelector('.miss[role=alert]')));
+  ok('no anvil is drawn (the owner, 25 Dec 2026)', await page.evaluate(() => !document.querySelector('.fg-iron, .fg-fire') && !/anvil/i.test(document.querySelector('.fg-stage').textContent)));
+  ok('a made-up word cracks: the block holds the cracked pieces and the miss card', await page.evaluate(() => !!document.querySelector('.fg-forge.crack') && !!document.querySelector('.fg-crackline') && !!document.querySelector('.miss[role=alert]')));
   ok('the crack says what each piece means', (await page.$$('.fg-why li')).length === non.length && await page.evaluate(() => /goes at the end|not a word/i.test(document.querySelector('.fg-held').textContent)));
   await shot(page, 'forge-crack-desktop', '.stg');
   ok('T15 the crack: mirrored, no scroll', symOk(await symmetry(page)), JSON.stringify(await symmetry(page)));

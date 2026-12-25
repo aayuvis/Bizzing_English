@@ -64,7 +64,7 @@ motifs that return, people who talk past each other, no moral said aloud (docs s
 bubble sits over its speaker; every case screen fits one screen — documents and long lists turn pages, never scroll
 (`test/inkwell-ui.mjs` fails on any inner scroll); each comic panel is a history entry, so Back steps a panel back; twelve cases in `data/cases/` released at the owner's word 8 Oct, four Ink Journeys held until
 their quoted texts are held; Detective School carries Plot Line and Who Said It?), **Sentence Studio** and **Writer's
-Craft** (hubs of modes), **Root Forge** (`src/forge.js`, local until a family forge is approved) and **Story Ears**
+Craft** (hubs of modes), **Root Forge** (`src/forge.js`; no anvil — owner, 25 Dec: parts join in a plain block; local until a family forge is approved) and **Story Ears**
 (`src/ears.js`). **The Podium** (`src/podium.js`) is the Stage's tournament, scored only on verified speech. Every game:
 the owner's level rule (child picks 1–5 or Auto; under 50% drops one, 80% up), coins only for learning (a guessing bot
 earns nothing, T1), one miss card (`src/miss.js`), the symmetric stage (`src/stage.js`).

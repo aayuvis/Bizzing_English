@@ -1,11 +1,11 @@
 /* forge.css — ROOT FORGE (views/forge.js) on the shared stage: the scriptorium's plate lit by a forge fire,
-   an iron anvil drawn here (no lettering on any painting — the words are the app's), parts as metal plates
-   by kind (prefix steel, root copper, whole word brass, ending patina), hot ingots on the anvil, a glow and
+   a plain white block where the word is put together (the owner, 25 Dec 2026: no anvil), parts as plates by
+   kind (prefix blue, root copper, whole word sand, ending green) that keep their colour in the block, a glow and
    sparks for a real word, a crack that splits the pieces for a made-up one, and the Forge Book as parchment
    shelves. Motion is stilled under the device's "Reduce motion" (html.still) and prefers-reduced-motion. */
 
 .fg-stage {
-  --fg-hot-a: #fff1c4; --fg-hot-b: #ffc15e; --fg-hot-c: #e2681f; --fg-ink: #2a1a0c;
+  --fg-ink: #2a1a0c;
   --fg-pre-a: #e2ecf6; --fg-pre-b: #9db4cd; --fg-pre-e: #5d7896;
   --fg-root-a: #f7d6b5; --fg-root-b: #cf8a59; --fg-root-e: #8e4e26;
   --fg-base-a: #f6e9cc; --fg-base-b: #d8bd86; --fg-base-e: #9a7a3e;
@@ -46,51 +46,43 @@ html[data-bz-dark] .fg-stage {
 .fg-stamp { position: absolute; right: 6px; top: 5px; display: inline-flex; color: var(--stg-gold); } .fg-stamp svg { width: 14px; height: 14px; fill: currentColor; }
 .fg-keytag { position: absolute; right: 6px; bottom: 3px; font: italic 700 10px var(--bz-body); color: var(--fe); }
 
-/* the forge: fire, anvil, slots */
+/* the block: two or three places with a + between them */
 .stg-main > .fg-forge { width: min(100%, 600px); }
 .fg-forge { position: relative; display: grid; justify-items: center; padding: 6px 0 0; }
-.fg-fire { position: absolute; left: 50%; bottom: -6px; width: 62%; height: 54px; transform: translateX(-50%); pointer-events: none; filter: blur(6px); }
-.fg-fire i { position: absolute; bottom: 0; width: 38%; height: 100%; border-radius: 50% 50% 40% 40%; background: radial-gradient(ellipse at 50% 90%, #ffd27a, #ff8a2b 45%, transparent 70%); opacity: .75; animation: fgflick 1.6s ease-in-out infinite alternate; }
-.fg-fire i:nth-child(1) { left: 4%; animation-delay: -.4s; } .fg-fire i:nth-child(2) { left: 31%; height: 120%; animation-delay: -.9s; } .fg-fire i:nth-child(3) { right: 4%; animation-delay: -.2s; }
-@keyframes fgflick { 0% { transform: scaleY(.85) translateY(4px); opacity: .55; } 100% { transform: scaleY(1.12); opacity: .9; } }
-.fg-anvil { position: relative; z-index: 1; width: 100%; padding: 8px 6% 48px 21%; display: grid; justify-items: center; }
-.fg-iron { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, .45)); }
-.fg-slots { position: relative; display: flex; justify-content: center; gap: 10px; width: 100%; padding: 6px 4px; }
-.fg-slot { flex: 1 1 0; max-width: 170px; min-height: 60px; display: grid; place-items: center; border-radius: 12px; border: 2px dashed rgba(230, 236, 245, .35); background: rgba(10, 12, 16, .28); transition: background .15s, border-color .15s; }
+.fg-anvil { position: relative; z-index: 1; width: 100%; padding: 14px; display: grid; justify-items: center; border-radius: 24px; background: var(--grain, none), var(--block, #fff); box-shadow: 0 6px 0 var(--edge, rgba(20, 22, 26, .2)); }
+.fg-slots { position: relative; display: flex; justify-content: center; gap: 34px; width: 100%; }
+.fg-slot + .fg-slot::before { content: '+'; position: absolute; left: -17px; top: 50%; transform: translate(-50%, -52%); font: 900 22px/1 var(--bz-body); color: var(--bm, #50555f); }
+.fg-slot { position: relative; flex: 1 1 0; max-width: 190px; min-height: 64px; display: grid; place-items: center; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--bm, #50555f) 45%, transparent); background: var(--chip, #f3f4f6); transition: background .15s, border-color .15s; }
 .fg-slot.full { border-style: solid; border-color: transparent; background: transparent; }
-.fg-socket { font: 800 16px var(--mono); color: rgba(230, 236, 245, .45); }
-[data-anvil].fg-over .fg-slots, .fg-slot.fg-over { box-shadow: 0 0 0 3px var(--stg-gold), inset 0 0 18px rgba(255, 190, 80, .45); }
+.fg-socket { font: 800 16px var(--mono); color: var(--bm, #50555f); }
+[data-anvil].fg-over .fg-anvil, .fg-slot.fg-over { box-shadow: 0 0 0 3px var(--stg-gold), inset 0 0 18px rgba(255, 190, 80, .45); }
 .fg-slot.fg-over { border-color: var(--stg-gold); background: rgba(255, 190, 80, .18); }
 .fg-ingot {
   width: 100%; min-height: 58px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 6px 6px; border-radius: 10px; cursor: pointer;
-  border: 1px solid #9a4a12; color: var(--fg-ink);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .6), transparent 40%), linear-gradient(170deg, var(--fg-hot-a), var(--fg-hot-b) 55%, var(--fg-hot-c));
-  box-shadow: 0 0 16px rgba(255, 150, 50, .65), 0 0 0 3px color-mix(in srgb, var(--fe) 70%, transparent), inset 0 -3px 6px rgba(160, 60, 10, .35);
+  border: 0; color: var(--fg-ink); background: linear-gradient(170deg, var(--fa), var(--fb)); box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--fe) 55%, transparent);
   animation: fgdrop .28s cubic-bezier(.3, 1.5, .5, 1);
 }
 .fg-ingot b { font: 800 clamp(19px, 2.4vw, 24px)/1.1 var(--read); } .fg-ingot small { font: 650 11.5px/1.2 var(--bz-body); opacity: .8; }
 .fg-ingot[disabled] { cursor: default; }
 @keyframes fgdrop { 0% { transform: translateY(-14px) scale(1.06); } 100% { transform: none; } }
 
-/* a real word: the pieces fuse into one hot bar, sparks fly */
-.fg-bar-hot { width: 100%; min-height: 72px; display: grid; place-items: center; border-radius: 14px; padding: 8px 16px;
-  background: radial-gradient(ellipse at 50% 40%, #fffbe8, var(--fg-hot-a) 30%, var(--fg-hot-b) 65%, var(--fg-hot-c));
-  box-shadow: 0 0 34px rgba(255, 170, 60, .85), 0 0 0 3px #c97a1a, inset 0 -4px 10px rgba(170, 70, 10, .35); animation: fgfuse .6s cubic-bezier(.3, 1.6, .5, 1); }
-.fg-bar-hot b { font: 800 clamp(30px, 4.6vw, 46px)/1 var(--read); color: #3a1f06; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(255, 255, 255, .6); }
-@keyframes fgfuse { 0% { transform: scaleX(.6) scaleY(.8); filter: brightness(1.6); } 60% { transform: scale(1.04); } 100% { transform: none; filter: none; } }
+/* a real word: the pieces join into one word, sparks fly */
+.fg-bar-hot { width: 100%; min-height: 64px; display: grid; place-items: center; border-radius: 12px; padding: 6px 16px; background: #ffd45e; animation: fgfuse .6s cubic-bezier(.3, 1.6, .5, 1); }
+.fg-bar-hot b { font: 800 clamp(30px, 4.6vw, 46px)/1 var(--read); color: #23190a; letter-spacing: .01em; }
+@keyframes fgfuse { 0% { transform: scaleX(.6) scaleY(.8); } 60% { transform: scale(1.04); } 100% { transform: none; } }
 .fg-sparks { position: absolute; left: 50%; top: 42%; width: 0; height: 0; z-index: 3; pointer-events: none; }
 .fg-sparks i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ffd77a; box-shadow: 0 0 8px #ffb347; animation: fgspark .7s ease-out forwards; transform: rotate(var(--a)) translateX(0); }
 @keyframes fgspark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * 2.4)); } }
 
-/* a made-up word: the pieces cool and split, a crack runs down the anvil */
+/* a made-up word: the pieces cool and split, a crack runs between them */
 .fg-forge.crack .fg-ingot { background: linear-gradient(170deg, #b9b2a8, #807a72); border-color: #5d574f; box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .3); color: #1f1a14; animation: none; }
 .fg-forge.crack .fg-slot:nth-child(odd) { animation: fgsplitl .5s ease-out forwards; } .fg-forge.crack .fg-slot:nth-child(even) { animation: fgsplitr .5s ease-out forwards; }
-@keyframes fgsplitl { 30% { transform: translateX(4px); } 100% { transform: translateX(-10px) rotate(-5deg); } }
-@keyframes fgsplitr { 30% { transform: translateX(-4px); } 100% { transform: translateX(10px) rotate(5deg); } }
-.fg-crackline { position: absolute; left: 50%; top: 4px; width: 46px; height: 92px; transform: translateX(-50%); z-index: 2; pointer-events: none; overflow: visible; }
-.fg-crackline path { fill: none; stroke: #1b0f06; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 80; stroke-dashoffset: 80; animation: fgcrack .35s ease-out .05s forwards; filter: drop-shadow(0 0 2px rgba(255, 200, 120, .8)); }
+@keyframes fgsplitl { 30% { transform: translateX(4px); } 100% { transform: translateX(-2px) rotate(-3deg); } }
+@keyframes fgsplitr { 30% { transform: translateX(-4px); } 100% { transform: translateX(2px) rotate(3deg); } }
+.fg-crackline { position: absolute; left: 50%; top: 50%; width: 46px; height: 60px; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; overflow: visible; }
+.fg-crackline path { fill: none; stroke: var(--bi, #1b0f06); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 80; stroke-dashoffset: 80; animation: fgcrack .35s ease-out .05s forwards; filter: drop-shadow(0 0 2px rgba(255, 200, 120, .8)); }
 @keyframes fgcrack { to { stroke-dashoffset: 0; } }
-.fg-held { width: min(100%, 640px); text-align: left; padding: 12px 16px; }
+.fg-held { width: 100%; text-align: left; padding: 12px 16px; }
 .fg-held .miss-why p { margin: 6px 0 0; }
 .fg-why { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; }
 .fg-why li { display: flex; align-items: center; gap: 6px; font: 600 14.5px/1.3 var(--bz-body); }
@@ -159,8 +151,9 @@ html.still .fg-stage *, html.calm .fg-stage .fg-sparks { animation: none !import
   .fg-part { min-height: 50px; padding: 4px 4px 5px; border-radius: 10px; }
   .fg-part b { font-size: 18px; } .fg-part small { font-size: 10.5px; }
   .fg-part kbd { display: none; }
-  .fg-anvil { padding: 4px 4% 40px 19%; }
-  .fg-slots { gap: 6px; padding: 8px; }
+  .fg-anvil { padding: 10px; border-radius: 18px; }
+  .fg-slots { gap: 26px; }
+  .fg-slot + .fg-slot::before { left: -14px; }
   .fg-slot, .fg-ingot { min-height: 52px; }
   .fg-ingot b { font-size: 18px; } .fg-ingot small { font-size: 10px; }
   .fg-bar-hot { min-height: 64px; } .fg-bar-hot b { font-size: 28px; }
@@ -177,7 +170,6 @@ html.still .fg-stage *, html.calm .fg-stage .fg-sparks { animation: none !import
   .fg-howto .stg-lead { font-size: 14.5px; } .fg-demo .fg-term b { font-size: 16px; }
   .fg-stage .stg-ctl .gb-mode .note { display: none; }
   .fg-stage { gap: 6px; }
-  .fg-anvil { padding-bottom: 28px; }
   .fg-bar-hot { min-height: 52px; padding: 4px 10px; } .fg-bar-hot b { font-size: 26px; }
   .fg-slot, .fg-ingot { min-height: 48px; }
   .fg-plaque .fg-eq, .fg-plaque .fg-sum > .fg-word { display: none; }
@@ -186,12 +178,9 @@ html.still .fg-stage *, html.calm .fg-stage .fg-sparks { animation: none !import
 
 /* the play object: the forge with what it just made, one block, centred */
 .stg-main > .fg-play { width: min(100%, 680px); display: grid; justify-items: center; gap: 8px; }
-.fg-play > .fg-forge { width: min(100%, 600px); }
+.fg-play > .fg-forge { width: 100%; }
+.fg-forge.crack .fg-slot::before { display: none; }   /* the crack stands where the + was */
 .fg-hint { margin: 0; padding: 4px 14px; border-radius: 999px; background: var(--stg-glass); color: var(--stg-glass-ink); font: 600 13px/1.35 var(--bz-body); }
 
-/* a crack holds: the anvil shrinks to its face so the card and its Continue stand in view */
-.fg-forge.crack .fg-anvil { padding-bottom: 8px; } .fg-forge.crack .fg-iron, .fg-forge.crack .fg-fire { display: none; }
-.fg-forge.crack .fg-slots { border-radius: 14px; background: linear-gradient(180deg, #6d727a, #3a3e45); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 6px 12px rgba(0, 0, 0, .4); padding: 8px; }
-.fg-forge.crack .fg-anvil { padding-left: 10%; padding-right: 10%; }
 .fg-held .miss { gap: 8px; } .fg-held .miss-why { font-size: 14px; } .fg-held .miss-why > p { margin-top: 6px; }
 .fg-howto .fg-load.done { display: none; }   /* the fire is lit: the rank says the rest */

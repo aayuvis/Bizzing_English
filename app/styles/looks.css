@@ -185,3 +185,5 @@ html:has(.ens-focus[data-look]) .demo-band { height: var(--band); box-sizing: bo
 }
 html.still .lk-hero, html.calm .lk-hero { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .lk-hero { animation: none !important; } }
+/* a quoted line's card keeps the full width however short the line: "he is but a sad, sly thief." drew one smaller than its source */
+html .stg[data-look] .stg-main > blockquote.stg-paper { width: 100%; min-height: 72px; display: grid; align-content: center; }

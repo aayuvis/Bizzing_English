@@ -570,7 +570,7 @@ span.rv.you svg { width: 18px; height: 18px; }
 .gb-sent { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: 500 16px/1.5 var(--read); cursor: pointer; min-width: 0; }
 .gb-sent kbd { font: 700 12px var(--mono); opacity: .6; flex: none; padding-top: 4px; } .gb-sent span { min-width: 0; overflow-wrap: anywhere; }
 .gb-sent.right { border-color: var(--good); background: var(--good-bg); } .gb-sent.wrong { border-color: var(--bad); background: var(--bad-bg); }
-/* Root Forge — a family on the anvil */
+/* Root Forge — a family of words */
 .gb-family { display: grid; justify-items: center; gap: 4px; text-align: center; } .gb-family b { font: 800 20px var(--read); }
 .gb-famwords { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } .gb-famwords i { font-style: normal; font: 700 14px var(--read); padding: 3px 10px; border-radius: 999px; background: var(--bz-chip); }
 /* Plot Line — a slot to drop on, a card being dragged */
