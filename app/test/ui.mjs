@@ -503,7 +503,7 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
       ok(`Tools: seven shelves of poems and speeches (${n})`, shelves.length === 7 && n === 119); }
     await page.click('.tl-poem >> nth=0'); await page.waitForTimeout(300);
     ok('Tools: a piece opens with its words, what to listen for and its hard words', await page.evaluate(() => !!document.querySelector('.tl-piece .tl-verse p') && document.querySelectorAll('.tl-hwords li').length >= 2 && /What to listen for/.test(document.body.textContent)));
-    ok('Tools: a piece leads back to its shelf', !!(await page.$('.tl-wrap a.btn[href="#/tools/quotes/poems/byheart"]')));
+    ok('Tools: a piece leads back to its shelf', !!(await page.$('.tl-wrap a.btn[href="#/tools/quotes/poems/prose"]')));
     await go(page, '#/tools/quotes/poems/hath-not-a-jew-eyes'); ok('Tools: a piece with an attitude of its time carries its note for grown-ups', /For grown-ups/.test(await text(page)));
     await go(page, '#/tools/quotes/poems/dreams'); ok('Tools: a held poem is not served', !(await page.$('.tl-piece')) && !/Hold fast to dreams/.test(await text(page)));
     const P = await ctxFor({ phone: true }); await makeKid(P.page, 'Tara', '8–10');
