@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
+import { clearPiece, POEM_SHELVES, spoken } from '../src/poems.js';
 import { TOOLS, SMALL_TOOLS, TOOL_ROUTES, BEE_COMMIT, OC, ORIGIN_NOTE, figDecks, idiomItem, idiomRound, idiomStory, STORY_LINKS, vocDecks, vocItem, vocBuildSet, vocFinish, vocSetSize, VOC_PASS,
   TY_LESSONS, TY_ROWS, tySeqFor, tyTestSeq, typingScore, quoteShelf, QUOTE_CATS, TY_PASS, TY_PURGE, tyPays, tyPractised, tyElapsed, tyTimeLeft, tyPause, tyResume, tyCorpus, tyWords, tyMeanings, TEST_SECS } from '../src/tools.js';
 import { LINES, WORKS, PASSAGES } from '../src/data/library.js';
@@ -136,11 +137,20 @@ const notHeld = shipped.filter((l) => !held(l));
 ok(notHeld.length === 0, `quotes: ${notHeld.length} lines not found word for word in a cleared held text, e.g. "${notHeld[0]?.text}"`);
 ok(shipped.length >= 300, `quotes: only ${shipped.length} held lines`);
 ok(quoteShelf(shipped, WORKS).reduce((a, s) => a + s.lines.length, 0) === shipped.length, 'quotes: the shelf loses lines');
-const BQ = json('src/data/bee-quotes.json');
-ok(BQ.bee === BEE_COMMIT && BQ.quotes.length >= 1000, 'Bee quotes: not pinned, or fewer than 1,000');
+const BQ = json('src/data/bee-quotes.json'), BP = json('src/data/bee-poems.json'), HP = JSON.parse(readFileSync(join(APP, '..', 'tools/texts/gated/bee-poems.json'), 'utf8')), CR = JSON.parse(readFileSync(join(APP, '..', 'tools/bee-quote-credits.json'), 'utf8')).quotes;
+/* Bee's own copy is to be deleted: these are the only ones left, so what came across is held to its count */
+ok(BQ.quotes.length === 5188 && BQ.quotes.filter((x) => x.hard?.length).length === 1340 && BQ.quotes.every((x) => !x.hard || x.hard.every((h) => h.w && h.d)), 'Bee quotes: 5,188 quotations, 1,340 with hard words');
+const byQ = new Map(BQ.quotes.map((x) => [x.q, x])), wrongCredit = CR.filter((c) => (c.drop ? byQ.get(c.q)?.a === c.was : byQ.get(c.to || c.q)?.a !== c.a));
+ok(!wrongCredit.length, `Bee quotes: ${wrongCredit.length} without the corrected credit, e.g. "${wrongCredit[0]?.q}"`);
+ok(BP.pieces.length + HP.pieces.length === 130 && new Set([...BP.pieces, ...HP.pieces].map((p) => p.id)).size === 130, 'poems: all 130 pieces, each its own id');
+ok(BP.pieces.every((p) => !clearPiece(p)) && HP.pieces.every((p) => p.held && clearPiece(p) === p.held), 'poems: a piece a market has not cleared is served, or a held one gives no reason');
+ok(BP.pieces.every((p) => p.t && p.a && p.src && p.y && p.note && p.hard?.length && p.lines.filter(Boolean).length && POEM_SHELVES[p.sec] && spoken(p) && (!p.needsReview || p.reviewNote)), 'poems: a piece without its words, credit, note, hard words or shelf');
+ok(clearPiece({ y: '1916', a: 'Robert Frost (1874–1963)' }) && clearPiece({ y: '1947', a: 'X (1800–1900)' }) && clearPiece({ y: 'traditional', a: 'Anonymous' }) && !clearPiece({ y: 'c. 1600', a: 'William Shakespeare (1564–1616)' }), 'poems: the rights check is blind');
+{ const site = JSON.stringify(BP); ok(HP.pieces.every((p) => !site.includes(JSON.stringify(p.lines[0]).slice(1, 40))), 'poems: a held piece’s words are in the published file'); }
+ok(/^[0-9a-f]{40}$/.test(BQ.bee) && BQ.bee === BP.bee && BP.bee === HP.bee, 'Bee quotes and poems: not from one pinned Bee commit');
 ok(BQ.quotes.every((x) => x.q && x.a && QUOTE_CATS[x.c]), 'Bee quotes: a quotation without its line, attribution or a known category');
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const importers = walk(join(APP, 'src')).filter((f) => /\.js$/.test(f) && /(import\(|from )\s*['"][^'"]*bee-quotes\.json/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(APP.length + 1));
+const importers = walk(join(APP, 'src')).filter((f) => /\.js$/.test(f) && /(import\(|from )\s*['"][^'"]*bee-(quotes|poems)\.json/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(APP.length + 1));
 ok(importers.length === 1 && importers[0] === 'src/views/tools.js', `Bee quotes: read outside Quotes & Poems (${importers.join(', ')}) — never the lines of the hour, the feed or a question`);
 
 // ── the tab, the routes, the paintings ────────────────────────────────────

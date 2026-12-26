@@ -11,7 +11,7 @@
      - Typing Trainer: TY_LESSONS / TY_FINGER / tyClean / tyFinish (app3.js ~4300–4378).
    Adapted only to English: its state (k.games.*), its wallet (standard events), its band, its own held
    sentences for the "sentences" drill, and one right answer per question permuted by rand.permute.
-   Quotes & Poems is English's own: held, checked lines only (Bee's quotes are unsourced and never imported). */
+   Quotes & Poems is English's held lines, and Bee's quotations and poems on their own shelves. */
 
 import { permute, rng, shuffle } from './rand.js';
 import { kidSafe, lineSafe, defSafe, BLOCK } from './safe.js';
@@ -25,7 +25,7 @@ export const TOOLS = [
   { id: 'vocab', href: '#/tools/vocab', kick: 'Meaning', title: 'Vocabulary', blurb: 'Word to meaning, vocabulary-bee style.', c: '#0A6B5D', ic: 'book', cta: 'Study' },
   { id: 'idioms', href: '#/tools/idioms', kick: 'Sayings', title: 'Idioms & Similes', blurb: 'Thousands of phrases and the story behind each one.', c: '#7A2F8C', ic: 'bubble', cta: 'Open' },
   { id: 'typing', href: '#/tools/typing', kick: 'Speed', title: 'Typing Trainer', blurb: 'Touch-type, then race the sixty-second test.', c: '#2A55C0', ic: 'pen', cta: 'Practise' },
-  { id: 'quotes', href: '#/tools/quotes', kick: 'Voices', title: 'Quotes & Poems', blurb: 'Lines worth knowing by heart, from the books themselves.', c: '#8A5B00', ic: 'quote', cta: 'Read' },
+  { id: 'quotes', href: '#/tools/quotes', kick: 'Voices', title: 'Quotes & Poems', blurb: 'Lines from the books, thousands of quotations, and poems to know by heart.', c: '#8A5B00', ic: 'quote', cta: 'Read' },
 ];
 export const SMALL_TOOLS = [
   { id: 'bank', href: '#/library/words', title: 'Word bank', blurb: 'every word you tapped or learned', ic: 'bank' },
@@ -283,7 +283,7 @@ export function quoteShelf(lines, works) {
 }
 export const authorKey = (a) => a.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 
-/* Bee's quotations (src/data/bee-quotes.json, tools/import-bee-tools.mjs): shown in Quotes & Poems exactly as Bee
+/* Bee's quotations (src/data/bee-quotes.json, tools/import-bee-quotes.mjs): shown in Quotes & Poems exactly as Bee
    has them, with Bee's attribution — never in LINES, the lines of the hour, the feed or a question (CLAUDE.md rule 2). */
 export const QUOTE_CATS = { courage: 'Courage', kindness: 'Kindness', perseverance: 'Never give up', learning: 'Learning', dreams: 'Dreams', friendship: 'Friendship', honesty: 'Honesty',
   curiosity: 'Curiosity', teamwork: 'Teamwork', imagination: 'Imagination', gratitude: 'Gratitude', leadership: 'Leadership', happiness: 'Happiness', hardwork: 'Hard work', believe: 'Believe in yourself',

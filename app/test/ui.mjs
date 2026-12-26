@@ -498,8 +498,16 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
       ok('Tools: …which opens the Stage’s fading recitation on that poem', await page.evaluate((pid) => window.__bz.S.run?.mode === 'speak' && window.__bz.S.run.pid === pid, h.split('/').pop()) && await page.evaluate(() => window.__tracks.every((t) => t.readyState === 'ended'))); }
     await go(page, '#/tools/quotes/voices'); await page.waitForTimeout(500);
     ok('Tools: the quotations shelf shows Bee’s lines with their attribution', (await page.$$('.tl-quote figcaption')).length === 24);
+    await go(page, '#/tools/quotes/poems'); await page.waitForTimeout(400);
+    { const shelves = await page.$$eval('.tl-chips a', (as) => as.map((a) => a.getAttribute('href'))); let n = 0; for (const h of shelves) { await go(page, h); await page.waitForTimeout(150); n += (await page.$$('.tl-poem')).length; }
+      ok(`Tools: seven shelves of poems and speeches (${n})`, shelves.length === 7 && n === 119); }
+    await page.click('.tl-poem >> nth=0'); await page.waitForTimeout(300);
+    ok('Tools: a piece opens with its words, what to listen for and its hard words', await page.evaluate(() => !!document.querySelector('.tl-piece .tl-verse p') && document.querySelectorAll('.tl-hwords li').length >= 2 && /What to listen for/.test(document.body.textContent)));
+    ok('Tools: a piece leads back to its shelf', !!(await page.$('.tl-wrap a.btn[href="#/tools/quotes/poems/byheart"]')));
+    await go(page, '#/tools/quotes/poems/hath-not-a-jew-eyes'); ok('Tools: a piece with an attitude of its time carries its note for grown-ups', /For grown-ups/.test(await text(page)));
+    await go(page, '#/tools/quotes/poems/dreams'); ok('Tools: a held poem is not served', !(await page.$('.tl-piece')) && !/Hold fast to dreams/.test(await text(page)));
     const P = await ctxFor({ phone: true }); await makeKid(P.page, 'Tara', '8–10');
-    for (const h of ['#/tools', '#/tools/vocab/medium', '#/tools/idioms', '#/tools/typing/caps', '#/tools/quotes']) {
+    for (const h of ['#/tools', '#/tools/vocab/medium', '#/tools/idioms', '#/tools/typing/caps', '#/tools/quotes', '#/tools/quotes/poems', '#/tools/quotes/poems/jabberwocky', '#/tools/quotes/poems/what-to-the-slave-is-the-fourth-of-july']) {
       await go(P.page, h); await P.page.waitForTimeout(300);
       const w = await P.page.evaluate(() => document.documentElement.scrollWidth), f = await checkPageHead(P.page, { phone: true });
       ok(`Tools (phone): ${h} fits (${w}px) and its head matches Bee`, w <= 390 && f.length === 0, f.join('; '));
@@ -508,6 +516,8 @@ for (const phone of [false, true]) for (const dark of [false, true]) {
       await go(P.page, '#/tools/vocab/easy'); await P.page.tap('[data-act=voc-check]'); await P.page.waitForTimeout(200); const c0 = await wallet();
       const a = await P.page.evaluate(() => window.__bz.S.run.items[0].answer); await P.page.tap(`.tl-q [data-act=tl-ans][data-arg="${a}"]`); await P.page.waitForTimeout(300);
       ok('Tools (phone): a right vocabulary answer by tap pays one coin into the family wallet', (await wallet()) === c0 + 1); }
+    await go(P.page, '#/tools/quotes/poems/limericks'); await P.page.waitForTimeout(300);
+    ok('Tools (phone): the Poems tab and the chosen shelf are in view, uncut', await P.page.evaluate(() => [...document.querySelectorAll('[aria-current="page"][href*="quotes/poems"], .active[href*="quotes/poems"]')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
     await go(P.page, '#/tools/typing/caps'); await P.page.tap('[data-act=ty-shift]'); await P.page.tap('[data-act=ty-tap][data-arg="f"]'); await P.page.waitForTimeout(150);
     ok('Tools (phone): the on-screen keyboard types a capital with Shift', await P.page.evaluate(() => { const t = window.__bz.S.run.ty; return t.typed === 1 && t.errors === 0; }));
     ok('Tools (phone): no page errors, nothing asked of anyone else', P.page.errs.length === 0 && P.page.reqs.every((u) => ALLOWED(u) || u.startsWith(BEE_AUDIO)), P.page.errs.slice(0, 2).join(' | '));

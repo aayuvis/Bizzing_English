@@ -23,22 +23,24 @@ import WRITING from '../data/writing.js';
 import { shippedLines, shippable, cleared, work, loadPassages, passageText } from '../reading.js';
 import { addToBank, bumpDay } from '../model.js';
 import { recordSlips } from '../coach.js';
+import { POEM_SHELVES, poemShelf, spoken } from '../poems.js';
 import { sayWord, speak, stop as stopVoice } from '../voice.js';
 import { sfx } from '../sound.js';
 
 const BACK = { label: 'Tools', href: '#/tools' };
 const rand = () => Math.random().toString(36).slice(2, 8);
-let VOCAB = null, IDIOMS = null, QUOTES = null, DECKS = null, FIG = null;
+let VOCAB = null, IDIOMS = null, QUOTES = null, POEMS = null, DECKS = null, FIG = null;
 const loadVocab = () => (VOCAB ? Promise.resolve(VOCAB) : fetch('data/vocab.json').then((r) => r.json()).then((j) => (VOCAB = j)).catch(() => null));
 const loadIdioms = () => (IDIOMS ? Promise.resolve(IDIOMS) : import('../data/idioms.json').then((m) => (IDIOMS = m.default.items)));
 const loadQuotes = () => (QUOTES ? Promise.resolve(QUOTES) : import('../data/bee-quotes.json').then((m) => (QUOTES = m.default.quotes)));
+const loadPoems = () => (POEMS ? Promise.resolve(POEMS) : import('../data/bee-poems.json').then((m) => (POEMS = m.default)));
 const decks = () => (DECKS ||= vocDecks(VOCAB, lex()));
 const figD = () => (FIG ||= figDecks(IDIOMS));
 const LIB_IDS = new Set(PASSAGES.filter(shippable).map((p) => p.id));
 const passageTitle = (id) => PASSAGES.find((p) => p.id === id)?.title || 'the story';
 const ALL_LINES = () => [...shippedLines(), ...MORE_LINES.filter((l) => cleared(work(l.work)))];
 
-/* ---------- routing: #/tools[/desk|vocab[/deck]|idioms[/deck/<id>|/quiz]|typing[/<lesson>|/test]|quotes[/<author>|/voices]] ---------- */
+/* ---------- routing: #/tools[/desk|vocab[/deck]|idioms[/deck/<id>|/quiz]|typing[/<lesson>|/test]|quotes[/<author>|/voices|/poems[/<shelf>|/<piece>]]] ---------- */
 export async function openTool(parts) {
   const [, tool, a, b] = parts;
   const keep = S.run?.mode === 'tool' && S.run.key === parts.join('/');
@@ -48,8 +50,9 @@ export async function openTool(parts) {
   if (tool === 'vocab') { await Promise.all([loadVocab(), loadLexicon()]); if (a) Object.assign(r, { deck: a, phase: 'study', i: 0, flip: false }); }
   else if (tool === 'idioms') { await loadIdioms(); Object.assign(r, a === 'deck' ? { phase: 'deck', deck: b, i: 0, flip: false } : a === 'quiz' ? newQuiz() : { phase: 'browse', q: a === 'p' ? b || '' : '', type: 'all', theme: 'all', page: 0 }); }   // #/tools/idioms/p/<phrase>: that phrase, found (My Feed's button)
   else if (tool === 'typing') { await Promise.all([loadLexicon(), loadVocab(), loadPassages()]); if (a) Object.assign(r, newTyping(a)); }
-  else if (tool === 'quotes') { await loadPassages(); if (a === 'voices') { await loadQuotes(); Object.assign(r, { phase: 'voices', cat: b || 'all', q: '', page: 0 }); } else Object.assign(r, { phase: 'lines', author: a || 'all' }); }
+  else if (tool === 'quotes') { await loadPassages(); if (a === 'voices') { await loadQuotes(); Object.assign(r, { phase: 'voices', cat: b || 'all', q: '', page: 0 }); } else if (a === 'poems') { await loadPoems().catch(() => null); Object.assign(r, { phase: 'poems', at: b || 'byheart' }); } else Object.assign(r, { phase: 'lines', author: a || 'all' }); }
   S.run = r;
+  if (r.phase === 'poems' || r.phase === 'voices') setTimeout(() => { for (const c of document.querySelectorAll('.tl-chips [aria-current="page"]')) { const b = c.parentElement; b.scrollLeft = Math.max(0, c.offsetLeft - b.offsetLeft - (b.clientWidth - c.offsetWidth) / 2); } }, 60);   // the chosen chip in view on a phone
 }
 export function toolsView() {
   const r = S.run?.mode === 'tool' ? S.run : { tool: '' };
@@ -311,7 +314,8 @@ function versePassageFor(l) {
   return vs.find((p) => c(passageText(p.id)?.text || '').includes(c(l.text))) || null;
 }
 function quotesView(r) {
-  const nav = [{ label: 'From the books', icon: 'book', href: '#/tools/quotes', active: r.phase === 'lines' }, { label: 'Quotations', icon: 'quote', href: '#/tools/quotes/voices', active: r.phase === 'voices' }];
+  const nav = [{ label: 'Books', icon: 'book', href: '#/tools/quotes', active: r.phase === 'lines' }, { label: 'Quotations', icon: 'quote', href: '#/tools/quotes/voices', active: r.phase === 'voices' }, { label: 'Poems', icon: 'scroll', href: '#/tools/quotes/poems', active: r.phase === 'poems' }];
+  if (r.phase === 'poems') return poemsView(r, nav);
   if (r.phase === 'voices') {
     if (!QUOTES) return pageHead({ title: 'Quotes & Poems', back: BACK, nav }) + empty('sleep', 'The quotations could not load.', link('Tools', '#/tools'));
     const cats = Object.keys(QUOTE_CATS).filter((c) => QUOTES.some((x) => x.c === c));
@@ -319,7 +323,7 @@ function quotesView(r) {
     return pageHead({ title: 'Quotes & Poems', sub: `${QUOTES.length.toLocaleString('en-GB')} quotations`, back: BACK, nav }) + `<div class="tl-wrap stack">
       <div class="tl-chips">${[['all', 'All'], ...cats.map((c) => [c, QUOTE_CATS[c]])].map(([c, l]) => `<a class="bz-chip" href="#/tools/quotes/voices/${c}" ${r.cat === c ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div>
       <p class="muted tl-count">${list.length.toLocaleString('en-GB')} quotations${r.cat !== 'all' ? ` · ${esc(QUOTE_CATS[r.cat] || r.cat)}` : ''}</p>
-      <div class="tl-quotes">${list.slice(pg * PER, pg * PER + PER).map((x) => `<figure class="card tl-quote"><blockquote>${esc(x.q)}</blockquote><figcaption>— ${esc(x.a)}${x.who ? `, <span class="muted">${esc(x.who)}</span>` : ''}</figcaption>${x.m ? `<p class="muted tl-s">${esc(x.m)}</p>` : ''}<button class="btn out small" data-act="tl-say" data-arg="${esc(x.q + ' — ' + x.a)}" aria-label="Hear it">${icon('speaker')}</button></figure>`).join('')}</div>
+      <div class="tl-quotes">${list.slice(pg * PER, pg * PER + PER).map((x) => `<figure class="card tl-quote"><blockquote>${esc(x.q)}</blockquote><figcaption>— ${esc(x.a)}${x.who ? `, <span class="muted">${esc(x.who)}</span>` : ''}</figcaption>${x.m ? `<p class="muted tl-s">${esc(x.m)}</p>` : ''}${x.hard?.length ? `<ul class="tl-hard">${x.hard.map((h) => `<li><b>${esc(h.w)}</b> ${esc(h.d)}</li>`).join('')}</ul>` : ''}<button class="btn out small" data-act="tl-say" data-arg="${esc(x.q + ' — ' + x.a)}" aria-label="Hear it">${icon('speaker')}</button></figure>`).join('')}</div>
       ${pages > 1 ? `<div class="row" style="justify-content:center">${btn('Previous', 'q-page', { arg: String(pg - 1), cls: 'out', ic: 'back', dis: pg === 0 })}<span class="muted">Page ${pg + 1} of ${pages}</span>${btn('Next', 'q-page', { arg: String(pg + 1), cls: 'out', ic: 'next', dis: pg >= pages - 1 })}</div>` : ''}</div>`;
   }
   const shelfL = quoteShelf(ALL_LINES(), WORKS), cur = shelfL.find((a) => a.key === r.author);
@@ -333,6 +337,26 @@ function quotesView(r) {
     <div class="tl-quotes">${lines.map(card).join('')}</div></div>`;
 }
 
+/* Poems & speeches (src/poems.js): a shelf of cards; a piece on its own page — the words, how to listen, its hard words */
+function poemsView(r, nav) {
+  const head = (o) => pageHead({ title: 'Quotes & Poems', back: BACK, nav, ...o });
+  if (!POEMS) return head({}) + empty('sleep', 'The poems could not load.', link('Tools', '#/tools'));
+  const p = POEMS.pieces.find((x) => x.id === r.at), sec = p ? p.sec : POEM_SHELVES[r.at] ? r.at : 'byheart', list = poemShelf(POEMS, sec);
+  const chips = `<div class="tl-chips">${Object.entries(POEM_SHELVES).map(([id, l]) => `<a class="bz-chip" href="#/tools/quotes/poems/${id}" ${sec === id ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div>`;
+  if (!p) return head({ sub: `${POEMS.pieces.length} poems and speeches` }) + `<div class="tl-wrap stack">${chips}
+      <p class="note">${esc(POEMS.sections.find((s) => s.id === sec).blurb.split(/(?<=\.) /).slice(0, sec === 'speeches' ? 1 : 2).join(' '))}</p>
+      <div class="tl-poems">${list.map((x) => `<a class="card tl-poem" href="#/tools/quotes/poems/${x.id}"><b>${esc(x.t)}</b><span class="muted">${esc(x.a)}</span></a>`).join('')}</div></div>`;
+  const i = list.indexOf(p), go = (x, l, ic) => (x ? link(l, `#/tools/quotes/poems/${x.id}`, { cls: 'out', ic }) : '');
+  return head({ title: p.t, sub: p.a, back: { label: POEM_SHELVES[sec], href: `#/tools/quotes/poems/${sec}` } }) + `<div class="tl-wrap stack">
+      <article class="card tl-piece" data-piece="${p.id}"><div class="tl-verse${p.kind === 'prose' || p.lines.some((l) => l.length > 90) ? ' prose' : ''}">${p.lines.map((l) => (l ? `<p style="--in:${l.match(/^ */)[0].length}">${esc(l.trim())}</p>` : '<br>')).join('')}</div>
+        <p class="muted tl-src">${esc(p.src)}${/^\d{4}$|^c\. /.test(p.y) || !p.src.includes(p.y) ? `, ${esc(p.y)}` : ''}${p.part ? ` · ${esc(p.part)}` : ''}</p>
+        <button class="btn" data-act="tl-poem" data-arg="${p.id}">${icon('speaker')}Hear it</button></article>
+      <div class="card"><h2>What to listen for</h2><p>${esc(p.note)}</p></div>
+      ${p.hard?.length ? `<div class="card"><h2>Its hard words</h2><ul class="tl-hwords">${p.hard.map((h) => `<li><button class="btn out small" data-act="tl-hear" data-arg="${esc(h.w)}" aria-label="Hear ${esc(h.w)}">${icon('speaker')}</button><span><b>${esc(h.w)}</b> <span class="muted">${esc(h.say)}</span><br>${esc(h.def)}</span></li>`).join('')}</ul></div>` : ''}
+      ${p.needsReview ? `<p class="note"><b>For grown-ups.</b> ${esc(p.reviewNote)}</p>` : ''}
+      <div class="row" style="justify-content:space-between">${go(list[i - 1], 'Previous', 'back') || '<span></span>'}${link(`All ${POEM_SHELVES[sec].toLowerCase()}`, `#/tools/quotes/poems/${sec}`, { cls: 'out' })}${go(list[i + 1], 'Next', 'next') || '<span></span>'}</div></div>`;
+}
+
 /* ---------- actions, keys, inputs ---------- */
 export const TOOL_ACTIONS = {
   'tl-flip': () => { const r = S.run; if (r?.mode !== 'tool') return; r.flip = !r.flip; if (r.flip && r.tool === 'idioms' && r.deck) markSeen(r); render(); },
@@ -340,6 +364,7 @@ export const TOOL_ACTIONS = {
     r.i = Math.max(0, Math.min(n - 1, r.i + +a)); r.flip = false; if (r.tool === 'idioms') markSeen(r); render(); },
   'tl-hear': (w) => sayWord(w),
   'tl-say': (t) => { stopVoice(); speak(t); },
+  'tl-poem': (id) => { const p = POEMS?.pieces.find((x) => x.id === id); if (p) { stopVoice(); speak(spoken(p)); } },
   'tl-ans': (a) => answer(+a),
   'tl-next': () => next(),
   'voc-check': () => { const r = S.run, d = vocDeck(r); if (!r.set) return; startQuiz(r, vocCheck(d, r.set, `:${vocProg(kid()).lv[d.id] || 0}`), 'check', (it) => `${it.word} means: ${it.entry.d}`); render(); },

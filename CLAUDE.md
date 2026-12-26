@@ -138,7 +138,11 @@ Inherited from the family, and it holds here:
 2. **Never invent a quotation.** Every line of the hour is an exact substring of its held text;
    `test/texts.mjs` is the check-quotes lint. **Bee's quotes** (owner, 3 Oct: "add bee quotes nonlabelled")
    are shown in Tools → Quotes & Poems exactly as Bee has them, in their own file — they never enter the
-   lines of the hour, the feed or any question, which stay held-text only.
+   lines of the hour, the feed or any question, which stay held-text only. **Bee's poems too** (owner, 26 Dec: "copy the
+   quotes and all the poems into English", because Bee's copy is to be deleted — **English is their home now**): 5,188
+   quotations with Bee's corrected credits (`data/bee-quotes.json`; the ledger of corrections, `tools/bee-quote-credits.json`)
+   and 130 poems and speeches, 119 shown (`data/bee-poems.json`, `src/poems.js`) and 11 held under rule 1, each with its
+   reason (`tools/texts/gated/bee-poems.json`). `tools/import-bee-quotes.mjs` reads a pinned commit in Bee's history.
 3. **Modern works are cards, never quotes:** our own summary and why it matters.
 4. **Retellings are labelled** "Retold for younger readers — the original is in the Library".
    Today every passage is an original.
