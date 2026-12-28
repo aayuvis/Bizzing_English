@@ -142,7 +142,7 @@ if (!MEASURE_ONLY) {
       ok(`${at}: it owns the keyboard — no key reaches the page under it`, await page.evaluate(() => { document.removeEventListener('keydown', window.__leakFn); return window.__leak === 0; }), await page.evaluate(() => window.__leak));
       if (!(await page.evaluate(() => !!document.querySelector('.bzfull')))) { await page.click('#main [data-full]'); await page.waitForTimeout(200); }
       await page.keyboard.press('Tab'); ok(`${at}: Tab stays inside it`, await page.evaluate(() => !!document.activeElement?.closest('.bzfull')));
-      await page.click('.bzfull-img'); await page.waitForTimeout(300);
+      await page.click('.bzfull-img'); await page.waitForFunction(() => /matrix\(2\.2/.test(getComputedStyle(document.querySelector('.bzfull-img')).transform), null, { timeout: 3000 }).catch(() => {});   // the zoom is animated: wait for its end, not for a guess at it
       ok(`${at}: a tap on the picture zooms 2.2×`, await page.evaluate(() => document.querySelector('.bzfull.zoomed') && /matrix\(2\.2/.test(getComputedStyle(document.querySelector('.bzfull-img')).transform)));
       const hash0 = await page.evaluate(() => location.hash);
       await page.keyboard.press('Escape'); await page.waitForTimeout(300);
