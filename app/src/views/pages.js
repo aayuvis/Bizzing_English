@@ -16,8 +16,8 @@ import { MODE_GAMES, MODE_PRICE, modeWhat, ownsMode, buyMode } from '../modes.js
 import { MEDALS } from '../medals.js';
 import { WORLDS, plate } from '../worlds.js';
 import { STRANDS, strand, BANDS, stopById } from '../curriculum.js';
-import { stopsOf } from '../next.js';
-import { levelDone, goodDays, newKid, addKid, removeKid, they, headline, today } from '../model.js';
+import { stopsOf, frontStop } from '../next.js';
+import { levelDone, placed, goodDays, newKid, addKid, removeKid, they, headline, today } from '../model.js';
 import { due, learnedCount, masteredCount, STEP, judge } from '../mastery.js';
 import { isUnlocked, tryPin, setPin, lock } from '../pin.js';
 import { makeBackup, restoreBackup } from '../backup.js';
@@ -36,14 +36,14 @@ export const avatarOf = (k) => avImg(k?.avatar);
 export function meView() {
   const k = kid();
   const rows = STRANDS.map((s) => { const st = stopsOf(s.id), d = st.filter((x) => k.stops[x.id]?.passed).length; const top = s.levels.filter((l) => levelDone(k, s.id, l.n)).length;
-    const nxt = st.find((x) => !k.stops[x.id]?.passed);
+    const nxt = frontStop(S.h, k, s.id) || st.find((x) => !k.stops[x.id]?.passed);
     return `<a class="stoprow" href="#/atlas/${s.id}"><span class="st" style="background:${s.colour};border-color:${s.colour};color:#fff">${icon(s.icon)}</span><span><b>${esc(s.title)}</b><small>${top} of 10 levels finished · ${d} of ${st.length} stops${nxt ? ` · next: ${esc(nxt.title)}` : ''}</small></span><span>${icon('next')}</span></a>`; }).join('');
   return pageHead({ title: 'My progress', sub: 'your level, your week and your seven strands', back: { label: 'Home', href: '#/home' } }) + `<div class="grid2">
     <div class="card pin stack"><div class="row"><img src="${avatarOf(k)}" alt="" style="width:84px;height:84px"><div><h2 style="margin:0">${esc(k.name)}</h2><p class="muted" style="margin:0">${esc(headline(k))}</p></div></div>
       <div class="stats"><div class="stat"><b>${goodDays(k, 7)}</b><small>good days in the last 7</small></div><div class="stat"><b>${learnedCount(k)}</b><small>things learned (proved on a later day)</small></div><div class="stat"><b>${Object.keys(k.bank).length}</b><small>words in your bank</small></div><div class="stat"><b>${Object.keys(k.medals).length}</b><small>medals</small></div></div>
       ${bookplate(k)}<div class="row">${link('Medals', '#/medals', { cls: 'out', ic: 'medal' })}${link('Collection', '#/collection', { cls: 'out', ic: 'star' })}${link('Reading log', '#/log', { cls: 'out', ic: 'book' })}</div></div>
     <div class="card"><h3>The seven strands</h3><div class="stoplist">${rows}</div></div></div>
-    <div class="row" style="margin:13px 0">${link('Find my starting place again', '#/place', { ic: 'compass', cls: 'out' })}<small class="note">Three minutes; it only ever moves a start forward.</small></div>
+    <div class="row" style="margin:13px 0">${link('Find my starting place again', '#/place', { ic: 'compass', cls: 'out' })}<small class="note">About ten minutes; it only ever moves a start forward.</small></div>
     ${(() => { const cs = certificates(k); return `<section class="card" style="margin:13px 0"><h3>Certificates</h3>${cs.length ? `<div class="certs">${cs.map((c) => `<a class="cert" href="#/certificate/${c.id}" style="--cc:${c.colour}">${icon(c.kind === 'book' ? 'book' : 'medal')}<span><b>${esc(c.title)}</b><small>${new Date(c.at).toLocaleDateString()}</small></span></a>`).join('')}</div>` : '<p class="muted" style="margin:0">Finish every stop in a level and its certificate appears here, ready to save or print.</p>'}</section>`; })()}`;
 }
 
@@ -217,6 +217,8 @@ export function grownupsView() {
       ${tries.length ? `<div><b>Speaking</b> — the app measured time, pace and pauses; how well it was said is yours to judge (1 not yet · 2 getting there · 3 good · 4 excellent):<ul class="ledger">${tries.map((t) => `<li><span>${new Date(t.at).toLocaleDateString()} · ${esc(stopById(t.id)?.title || t.id)}${t.side ? ` (${t.side})` : ''} · ${Math.round(t.secs)}s${t.wpm ? ` · ${t.wpm} wpm` : ''} · ${t.pauses} pauses</span><span class="row">${[1, 2, 3, 4].map((v) => `<button class="bz-chip" data-act="rubric" data-arg="${k.id}:${t.id}:${t.at}:${v}" aria-pressed="${t.rubric === v}"${t.rubric === v ? ' aria-current="page"' : ''}>${v}</button>`).join('')}</span></li>`).join('')}</ul></div>` : ''}
       ${pieces.length ? `<div><b>Writing</b> — read it, then judge it (1–4). The app only counted sentences and words; it never marks writing.${pieces.map((p) => `<details class="piece"><summary>${new Date(p.at).toLocaleDateString()} · ${esc(stopById(p.id)?.title || p.id)}${p.prompt ? ` · ${esc(p.prompt)}` : ''}${p.rubric ? ` · judged ${p.rubric}` : ''}</summary><div class="passage" style="font-size:16px">${p.parts.map((x) => `<p>${esc(x)}</p>`).join('')}</div><div class="row">${[1, 2, 3, 4].map((v) => `<button class="bz-chip" data-act="wrubric" data-arg="${k.id}:${p.id}:${p.i}:${v}" aria-pressed="${p.rubric === v}"${p.rubric === v ? ' aria-current="page"' : ''}>${v}</button>`).join('')}</div></details>`).join('')}</div>` : ''}
       <div class="setrow"><label>Age band</label><div class="seg">${BANDS.map((b) => `<button data-act="kid-band" data-arg="${k.id}:${b.id}" aria-pressed="${k.band === b.id}">${b.label}</button>`).join('')}</div></div>
+      <div class="setrow" data-place><label>Starting place<small>${k.place ? `${new Date(k.place.at).toLocaleDateString()} · ${STRANDS.filter((s) => placed(k, s.id)).map((s) => `${esc(s.title)} ${k.place[s.id]}`).join(' · ')}` : k.placeDue ? 'the check is not finished yet; until then roads start at their age' : 'not checked; the roads start at their age'}</small></label>${btn(k.place ? 'Check again' : 'Take the check', 'kid-place', { arg: k.id, cls: 'out small', ic: 'compass' })}</div>
+      ${k.place ? '<p class="note" style="margin:0">A fresh check can move a start down as well as up. Nothing already passed is lost.</p>' : ''}
       <div class="setrow" data-targets><label>Daily goal<small>minutes on the app · minutes practising · right answers — a daily goal, never a measure of learning</small></label><div class="row">${[['app', 'App minutes'], ['prac', 'Practise minutes'], ['words', 'Right answers']].map(([f, l]) => `<label class="tgt" for="t-${k.id}-${f}"><small>${l}</small><input id="t-${k.id}-${f}" type="number" min="1" max="${TARGET_MAX[f]}" value="${targets(k)[f]}" data-act="kid-target" data-arg="${k.id}:${f}" class="field" style="width:84px;min-height:44px;padding:6px 8px"></label>`).join('')}</div></div>
       <div class="setrow"><label>Read aloud automatically</label><button class="switch" role="switch" aria-checked="${!!k.prefs.readAloud}" data-act="kid-readaloud" data-arg="${k.id}" aria-label="Read aloud"></button></div>
       <div class="row">${btn(`Delete ${k.name}`, 'kid-delete', { arg: k.id, cls: 'out small', ic: 'close' })}</div></section>`;
@@ -315,8 +317,9 @@ export const PAGE_ACTIONS = {
   'switch-kid': (a) => { S.h.active = a; save(); S.sheet = null; go('#/home'); },
   'add-kid': () => { if (!isUnlocked() && S.h.kids.length) { S.sheet = null; go('#/grownups'); return; } S.sheet = { kind: 'addkid' }; render(); },
   'nk-band': (a) => { S.nkBand = +a; document.querySelectorAll('[data-act=nk-band]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.arg === +a))); },  // never re-render: that would wipe the typed name
-  'add-kid-go': () => { const n = document.querySelector('#nk')?.value.trim(); if (!n) return; addKid(S.h, newKid(n, S.nkBand || 2, STARTERS[S.h.kids.length % STARTERS.length])); save(); S.sheet = null; go('#/home'); },
+  'add-kid-go': () => { const n = document.querySelector('#nk')?.value.trim(); if (!n) return; addKid(S.h, newKid(n, S.nkBand || 2, STARTERS[S.h.kids.length % STARTERS.length])).placeDue = true; save(); S.sheet = null; go('#/home'); },
   'kid-band': (a) => { const [id, b] = a.split(':'); const k = S.h.kids.find((x) => x.id === id); k.band = +b; save(); render(); },
+  'kid-place': (a) => { const k = S.h.kids.find((x) => x.id === a); if (!k) return; S.h.active = k.id; S.place = null; save(); go('#/place/fresh'); },
   'kid-readaloud': (a) => { const k = S.h.kids.find((x) => x.id === a); k.prefs.readAloud = !k.prefs.readAloud; save(); render(); },
   'kid-readaloud-me': () => { const k = kid(); k.prefs.readAloud = !k.prefs.readAloud; save(); render(); },
   'kid-delete': (a) => { const k = S.h.kids.find((x) => x.id === a); if (confirm(`Delete ${k.name} and everything ${k.name} has done? This cannot be undone.`)) { removeKid(S.h, a); save(); go(S.h.kids.length ? '#/grownups' : '#/welcome'); } },

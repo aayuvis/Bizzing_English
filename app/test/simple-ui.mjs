@@ -31,6 +31,7 @@ const TABS = [['today', 'Today', '#/home'], ['learn', 'Learn', '#/learn'], ['rev
 
 async function ctxFor({ phone = false, dark = false } = {}) {
   const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1, colorScheme: dark ? 'dark' : 'light' });
+  await ctx.addInitScript(() => { window.BZ_PLACE = 'skip'; });   // past the starting check (placement-ui.mjs takes it)
   const page = await ctx.newPage(); page.reqs = []; page.errs = [];
   page.on('request', (r) => page.reqs.push(r.url()));
   page.on('pageerror', (e) => page.errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errs.push(m.text()); });

@@ -116,7 +116,7 @@ async function route() {
   else if (r.name === 'play') { await loadPlay(); if (r.parts[1]) PLAY.openGame(r.parts[1], r.parts[2]); else S.run = null; }   // #/play/<game> · #/play/<hub>[/<mode>] (views/hubs.js)
   else if (r.name === 'feed') { S.run = null; await openFeed(); }
   else if (r.name === 'inkwell') { await loadInk(); await INK.openInkwell(r.parts); }
-  else if (r.name === 'place') { S.run = null; await openPlace(r.parts[1] === 'first'); }   // Find my starting place (views/placement.js)
+  else if (r.name === 'place') { S.run = null; await openPlace(r.parts[1] === 'first' || r.parts[1] === 'fresh' ? r.parts[1] : 'again'); }   // Find my starting place (views/placement.js)
   else if (r.name === 'tools') { S.run = null; await loadTools(); await TOOLS.openTool(r.parts); }
   else if (r.name === 'ears') { await loadEars(); await EARS.openEars(r.parts); }
   else if (r.name === 'word' || r.name === 'search' || (r.name === 'library' && r.parts[1] === 'words')) await loadLexicon();

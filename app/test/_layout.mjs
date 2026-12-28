@@ -2,7 +2,7 @@
    (kept behind the grown-ups' switch) unless LAYOUT=simple is set; test/simple-ui.mjs tests the five-tab layout, which
    every child opens. window.BZ_LAYOUT is read by views/simple.js simpleOn(). */
 export const LAYOUT = process.env.LAYOUT === 'simple' ? 'simple' : 'original';
-export async function layout(ctx, want = LAYOUT) { await ctx.addInitScript((L) => { window.BZ_LAYOUT = L; }, want); return ctx; }
+export async function layout(ctx, want = LAYOUT) { await ctx.addInitScript((L) => { window.BZ_LAYOUT = L; window.BZ_PLACE = 'skip'; }, want); return ctx; }   // BZ_PLACE: straight past the starting check (placement-ui.mjs and simple-ui.mjs take it)
 import { checkShell, checkPageHead } from '../src/integration/shell-check.mjs';
 /* the family-shell measures belong to the original layout; in the five-tab layout there is no family bar to measure */
 export const shellCheck = (page, o) => (LAYOUT === 'original' ? checkShell(page, o) : Promise.resolve([]));

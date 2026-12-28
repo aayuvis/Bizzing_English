@@ -13,7 +13,7 @@
 import { S, kid, isDark, save, render, setDevice, go } from '../app.js';
 import { esc, icon, plural } from '../ui.js';
 import { STRANDS, strand, level } from '../curriculum.js';
-import { stopsOf, nextStep } from '../next.js';
+import { stopsOf, nextStep, frontStop } from '../next.js';
 import { levelOpen, levelDone, goodDays, headline } from '../model.js';
 import { learnedCount, masteredCount, due } from '../mastery.js';
 import { STRAND_WORLD, plate, WORLDS } from '../worlds.js';
@@ -62,8 +62,8 @@ const hourIdx = (n) => Math.floor(Date.now() / 36e5) % Math.max(1, n);
 function todayTab() {
   const k = kid(), nx = nextStep(S.h, k), st = nx.stop, sd = st ? strand(st.strand) : null, lv = st ? level(st.strand, st.level) : null;
   const w = WORLDS.find((x) => x.id === (sd ? STRAND_WORLD[sd.id] : 'study')) || WORLDS[0];
-  const what = st ? st.title : nx.kind === 'check' ? 'A quick check' : nx.kind === 'library' ? 'A story in the Library' : 'Your next step';
-  const meta = st ? `${sd.title} · level ${st.level}${lv ? ` · ${lv.title}` : ''}` : nx.kind === 'check' ? `${plural((nx.ids || []).length || 1, 'stop')} to prove on a later day` : '';
+  const what = st ? st.title : nx.kind === 'check' ? 'A quick check' : nx.kind === 'place' ? 'Find your starting place' : nx.kind === 'library' ? 'A story in the Library' : 'Your next step';
+  const meta = st ? `${sd.title} · level ${st.level}${lv ? ` · ${lv.title}` : ''}` : nx.kind === 'check' ? `${plural((nx.ids || []).length || 1, 'stop')} to prove on a later day` : nx.kind === 'place' ? 'Words, sentences and a story, so your road begins in the right place' : '';
   const hero = `<article class="ens-hero" data-next><span class="ens-pic" style="background-image:url('${plate(w, isDark(), true)}')"></span>
     <div class="ens-hero-b"><p class="ens-kick">${nx.resume ? 'Finish what you started' : 'Up next'}</p><h2>${esc(what)}</h2>${meta ? `<p class="ens-meta">${esc(meta)}</p>` : ''}${go1(nx.resume ? 'Continue' : 'Start', '#/continue', 'play')}</div></article>`;
   const m = todayMetrics(k, activityLog()), t = targets(k);
@@ -85,7 +85,7 @@ function learnTab() {
   const all = stopsOf(sid), done = all.filter((x) => k.stops[x.id]?.passed).length, w = WORLDS.find((x) => x.id === STRAND_WORLD[sid]) || WORLDS[0];
   const banner = `<div class="ens-banner" style="background-image:url('${plate(w, isDark(), true)}')"><div><b>${esc(s.title)}</b><small>${esc(s.sub)}</small></div><span class="ens-count"><b>${done}</b>/${all.length}</span></div>`;
   /* the stop to do now in this place: the journey's next step if it is here, else the first open one not passed */
-  const now = nx.stop?.strand === sid ? nx.stop.id : (all.find((x) => !k.stops[x.id]?.passed && !lock && levelOpen(k, sid, x.level))?.id || null);
+  const now = nx.stop?.strand === sid ? nx.stop.id : (frontStop(S.h, k, sid)?.id || null);
   const nowLv = now ? all.find((x) => x.id === now).level : null, open = S.ensLv?.[sid];
   const levels = s.levels.map((L) => {
     const ls = all.filter((x) => x.level === L.n), d = levelDone(k, sid, L.n), op = !lock && levelOpen(k, sid, L.n), nd = ls.filter((x) => k.stops[x.id]?.passed).length;

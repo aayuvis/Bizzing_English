@@ -44,6 +44,16 @@ holds them to the same rules (a which-word-in-this-line question must have every
 Literature 10 is a writing desk: the child's case for a book. Figure Hunt (Play) is built on the
 figures bank. Every Language stop with a date waits on a named reviewer (`needsReview`).
 
+**Every new child takes "Find my starting place"** (owner, 28 Dec: "a placement test in the beginning with progressive hard
+questions… the level along with the age group should define where the kids start and their journey from there on";
+`src/placement.js`, `views/placement.js`). It ends the welcome; left early it is Today's next step (`k.placeDue`) until done.
+Words and Sentences each CLIMB their own road's levels with that level's own questions (two right clears a level, up two;
+two missed, down), then one or two passages. The band sets where the climb begins and how far it goes (6–7: 1–5, 8–10: 1–8,
+11–14: 2–10); the first level not cleared is the start. The other four roads start a little below (`derive`), and games never
+played begin at the matching level. `next.js frontStop` walks each road from its place; a place too high (the check there
+missed twice) drops one level first. It passes, pays and masters nothing. The child's retake only moves forward; Grown-ups →
+Starting place can ask for a fresh one. Suites that test other screens set `window.BZ_PLACE = 'skip'` (`test/_layout.mjs`).
+
 **Reading's levels are its passages** (`model.levelStops`): the curriculum table lists none, and reading it left
 every Reading level "not done", so Speaking and Literature never opened below band 3 — fixed 4 Oct. **Every level is filled** (70 of 70; `node tools/coverage/build.mjs` → `docs/coverage.html`, published as the
 owner's coverage map): Word 6–10 (`data/word-stops.js`; level 7 is words from the Greek myths, `data/myth-words.js`,

@@ -61,7 +61,7 @@ export function bookOf(k) {
 export function greetLine(k, nx) {
   const L = k.last;
   /* the next step said as a whole clause, so a check or the Library never reads "your next stop is next." */
-  const nextT = nx.stop?.title ? `“${nx.stop.title}”` : nx.kind === 'check' ? 'a quick check of what you learned' : nx.kind === 'library' ? 'a story in the Library' : 'the next stop';
+  const nextT = nx.stop?.title ? `“${nx.stop.title}”` : nx.kind === 'check' ? 'a quick check of what you learned' : nx.kind === 'place' ? 'finding where your road begins' : nx.kind === 'library' ? 'a story in the Library' : 'the next stop';
   const isNext = nx.stop?.title ? `${nextT} is next.` : `Next: ${nextT}.`;
   if (!L) return `Hello! Shall we start? First: ${nextT}.`;
   if (L.what === 'stop') return `Last time: ${L.title}, ${L.right} of ${L.n} right. ${nx.resume ? 'Shall we finish it?' : isNext}`;
@@ -78,7 +78,9 @@ export function homeView() {
   const lvStops = st ? stopsOf(st.strand).filter((x) => x.level === st.level) : [];
   const lvDone = lvStops.filter((x) => k.stops[x.id]?.passed).length;
   const dark = document.documentElement.hasAttribute('data-bz-dark');
-  const next = nx.kind === 'check'
+  const next = nx.kind === 'place'
+    ? { kicker: 'First', title: 'Find your starting place', sub: 'Words, sentences and a story, so your road begins in the right place', chip: 'About ten minutes', icon: 'compass', href: '#/continue', plate: plate({ id: 'scriptorium' }, dark, true), cta: 'Start' }
+    : nx.kind === 'check'
     ? { kicker: 'Next on your journey', title: 'Check what you know', sub: `${nx.ids.length} stops are ready to prove on a later day`, chip: 'Practice', icon: 'check', href: '#/continue', plate: plate({ id: 'scriptorium' }, dark, true), cta: 'Continue' }
     : nx.kind === 'stop'
       ? { kicker: 'Next on your journey', title: st.title, sub: st.iCan, chip: `${sd.title} · level ${st.level}`, icon: sd.icon, href: '#/continue', plate: plate({ id: STRAND_WORLD[st.strand] }, dark, true), cta: nx.resume ? 'Continue where you left off' : 'Continue',

@@ -42,7 +42,7 @@ export function newKid(name, band, avatar) {
     prefs: { readAloud: band === 1 },
     milestones: [],                                          // named learning milestones reached (legendary avatars)
     writing: {},                                             // free writing: desk pieces, talk-about-it thoughts — on this device only, never in a backup
-    place: null,                                             // "Find my starting place": { word, reading, at } — where each road starts (placement.js)
+    place: null,                                             // "Find my starting place": { word … language, band, at } — where each road starts (placement.js); k.placeDue: the welcome's check not finished yet
   };
 }
 
@@ -76,16 +76,16 @@ export function strandOpen(k, sid) {
   const s = strand(sid); if (!s) return false;
   if (!s.opens) return true;
   if (s.opens.band && k.band >= s.opens.band) return true;
-  if (s.opens.after) { const [a, n] = s.opens.after; return levelDone(k, a, n) || k.band >= 3; }
+  if (s.opens.after) { const [a, n] = s.opens.after; return levelDone(k, a, n) || k.band >= 3 || (placed(k, a) && headStart(k, a) > n); }   // placed past it: shown, not skipped
   return false;
 }
 export const planOpen = (h, sid) => strand(sid)?.free || h.parent.plan === 'family' || h.parent.tester;
 
 /* Levels open in order; the age band gives a head start (a twelve-year-old does not start on rhymes), and
-   "Find my starting place" (placement.js) can set a strand's own start in k.place — Word and Reading — held
-   to 1–5. A start only opens levels: nothing below it is marked passed. */
+   "Find my starting place" (placement.js), taken at the end of the welcome, sets every strand's own start in
+   k.place, 1–10. A start only opens levels: nothing below it is marked passed. */
 export const bandStart = (k) => (k.band === 3 ? 3 : k.band === 2 ? 2 : 1);
-export const headStart = (k, sid) => { const p = k?.place?.[sid]; return Number.isFinite(p) ? Math.max(1, Math.min(5, Math.round(p))) : bandStart(k); };
+export const headStart = (k, sid) => { const p = k?.place?.[sid]; return Number.isFinite(p) ? Math.max(1, Math.min(10, Math.round(p))) : bandStart(k); };
 export const placed = (k, sid) => Number.isFinite(k?.place?.[sid]);
 export function levelOpen(k, sid, n) {
   if (n <= headStart(k, sid)) return true;
