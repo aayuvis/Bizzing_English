@@ -170,7 +170,8 @@ if (typeof document !== 'undefined') {
 }
 
 export const SIMPLE_ACTIONS = {
-  'ens-lv': (a) => { const [sid, n] = String(a).split('|'); S.ensLv = { ...(S.ensLv || {}) }; S.ensLv[sid] = S.ensLv[sid] === +n ? 0 : +n; sfx('tap'); render(); },
+  'ens-lv': (a) => { const [sid, n] = String(a).split('|'); S.ensLv = { ...(S.ensLv || {}) }; S.ensLv[sid] = document.querySelector(`[data-act=ens-lv][data-arg="${a}"]`)?.getAttribute('aria-expanded') === 'true' ? 0 : +n;   // what is on screen: the level open by itself closes at the first tap
+    sfx('tap'); render(); },
   'layout-toggle': () => { setDevice({ layout: S.dev.layout === 'original' ? 'simple' : 'original' }); render(); },
   'layout-original': () => { setDevice({ layout: 'original' }); go('#/home'); },
   'layout-simple': () => { setDevice({ layout: 'simple' }); go('#/home'); },
